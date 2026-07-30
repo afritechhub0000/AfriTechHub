@@ -1,1 +1,1184 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="description" content="Prototype interactif HTML autonome complet d’AfriTech Hub V1 — Espace Utilisateur.">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self' data: blob: 'unsafe-inline'; img-src 'self' data: blob: https:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'self'">
+  <title>AfriTech Hub — Espace Utilisateur</title>
+  <style>
+    :root{
+      --navy:#0d1227;--navy2:#18203d;--navy3:#25305a;--gold:#f4ae3d;--mint:#24c7a3;
+      --coral:#ed6b5a;--paper:#f8f6f0;--white:#fff;--ink:#171a2a;--muted:#6f7280;
+      --line:#e8e3d8;--soft:#f1ede4;--success:#16866d;--warning:#a56700;--danger:#b5392c;
+      --blue:#6f8cff;--purple:#9a7cf8;--shadow:0 14px 42px rgba(13,18,39,.10);--radius:18px;
+    }
+    *{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--paper);color:var(--ink);font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;-webkit-font-smoothing:antialiased}
+    button,input,textarea,select{font:inherit}button{cursor:pointer}a{color:inherit;text-decoration:none}img{max-width:100%}.hidden{display:none!important}
+    :focus-visible{outline:3px solid rgba(244,174,61,.45);outline-offset:2px}
+    .demo-bar{position:sticky;top:0;z-index:1200;min-height:54px;padding:9px 14px;background:rgba(13,18,39,.98);color:#fff;display:flex;align-items:center;gap:8px;flex-wrap:wrap;border-bottom:1px solid rgba(255,255,255,.10);backdrop-filter:blur(14px)}
+    .demo-label{font-size:10px;font-weight:900;letter-spacing:.12em;text-transform:uppercase;opacity:.58;margin-right:4px}.demo-btn{border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.07);color:#fff;padding:6px 10px;border-radius:99px;font-size:12px;font-weight:800}.demo-btn.active{background:var(--gold);color:var(--navy);border-color:var(--gold)}.demo-btn.role.active{background:var(--mint);border-color:var(--mint)}.demo-spacer{flex:1}.demo-hint{font-size:11px;color:#aeb2c5}.demo-reset{border:0;background:transparent;color:#aeb2c5;font-size:12px}
+    .brand{display:flex;align-items:center;gap:9px;font-weight:900;letter-spacing:-.03em}.mark{width:30px;height:30px;position:relative;flex:0 0 auto}.mark b,.mark i{position:absolute;display:block}.mark b{width:9px;height:9px;border-radius:50%;background:var(--gold);left:10.5px;top:10.5px}.mark i{width:5px;height:5px;border-radius:50%;background:var(--gold)}.mark i:nth-child(2){left:1px;top:2px}.mark i:nth-child(3){right:1px;top:2px}.mark i:nth-child(4){left:1px;bottom:2px}.mark i:nth-child(5){right:1px;bottom:2px}.mark:before,.mark:after{content:"";position:absolute;left:5px;top:14px;width:20px;height:1.5px;background:var(--gold);opacity:.65;transform:rotate(38deg)}.mark:after{transform:rotate(-38deg)}
+    .btn{border:0;border-radius:11px;padding:11px 16px;display:inline-flex;align-items:center;justify-content:center;gap:8px;font-weight:850;transition:transform .13s ease,box-shadow .15s ease,opacity .15s ease}.btn:hover{transform:translateY(-1px)}.btn:active{transform:scale(.98)}.btn-sm{padding:8px 12px;font-size:13px;border-radius:9px}.btn-block{width:100%}.btn-primary{background:var(--gold);color:var(--navy)}.btn-dark{background:var(--navy);color:#fff}.btn-mint{background:var(--mint);color:var(--navy)}.btn-coral{background:var(--coral);color:#fff}.btn-soft{background:var(--soft);color:var(--ink)}.btn-outline{background:transparent;border:1.5px solid var(--navy);color:var(--navy)}.btn-ghost{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.12);color:#fff}.btn-danger{background:#ffe0dc;color:#8c251b}.btn:disabled{cursor:not-allowed;opacity:.48;transform:none}
+    .badge{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:5px 10px;font-size:11.5px;font-weight:850;background:var(--soft);color:var(--ink)}.badge.gold{background:#ffe2ad;color:#6f4300}.badge.mint{background:#bdf2e6;color:#065c49}.badge.coral{background:#ffd8d2;color:#7c2318}.badge.blue{background:#dce3ff;color:#304baf}.badge.dark{background:var(--navy);color:#fff}.badge.gray{background:#ececf1;color:#505360}.badge.success{background:#d3f1e8;color:#126953}.badge.tiny{font-size:10px;padding:3px 7px}
+    .card{background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:20px;box-shadow:0 1px 0 rgba(13,18,39,.02)}.card.click{transition:transform .15s ease,box-shadow .15s ease}.card.click:hover{transform:translateY(-2px);box-shadow:var(--shadow)}.card.dark{background:var(--navy);color:#fff;border-color:rgba(255,255,255,.08)}.card.soft{background:var(--soft)}.card.gold{background:var(--gold);border-color:var(--gold)}
+    .grid{display:grid;gap:16px}.grid-2{grid-template-columns:repeat(2,minmax(0,1fr))}.grid-3{grid-template-columns:repeat(3,minmax(0,1fr))}.grid-4{grid-template-columns:repeat(4,minmax(0,1fr))}.stack{display:grid;gap:12px}.row{display:flex;align-items:center;gap:12px}.row-between{display:flex;align-items:center;justify-content:space-between;gap:14px}.wrap{flex-wrap:wrap}.grow{flex:1}.muted{color:var(--muted)}.small{font-size:12px}.tiny{font-size:10.5px}.strong{font-weight:850}.divider{height:1px;background:var(--line);margin:18px 0}.eyebrow{font-size:10.5px;font-weight:900;letter-spacing:.12em;text-transform:uppercase;color:var(--warning)}
+    h1,h2,h3,h4{letter-spacing:-.035em}h1{font-size:clamp(28px,4vw,42px);margin:0 0 8px}h2{font-size:clamp(23px,3vw,32px)}h3{font-size:18px}.page-title{margin-bottom:22px}.page-title p{margin:4px 0 0;color:var(--muted);line-height:1.65}
+    .public-nav{position:sticky;top:54px;z-index:700;background:rgba(248,246,240,.96);backdrop-filter:blur(12px);border-bottom:1px solid var(--line);padding:15px clamp(16px,4vw,48px);display:flex;align-items:center;gap:20px;justify-content:space-between}.public-links{display:flex;align-items:center;gap:21px;color:#4d5060;font-size:13.5px;font-weight:750}.public-links button{border:0;background:transparent;color:inherit;padding:0}.public-actions{display:flex;gap:8px}.mobile-menu{display:none;border:0;background:transparent;font-size:23px}.container{width:min(1180px,calc(100% - 34px));margin:0 auto}.section{padding:56px 0}.hero{background:var(--navy);color:#fff;min-height:580px;padding:76px 0;position:relative;overflow:hidden}.hero:before{content:"";position:absolute;width:620px;height:620px;border-radius:50%;right:-180px;top:-180px;border:1px solid rgba(244,174,61,.18);box-shadow:0 0 0 60px rgba(244,174,61,.035),0 0 0 120px rgba(36,199,163,.025)}.hero-grid{display:grid;grid-template-columns:1.15fr .85fr;align-items:center;gap:50px;position:relative;z-index:1}.hero h1{font-size:clamp(42px,6vw,72px);line-height:1.01;margin:18px 0;max-width:800px}.hero p{color:#b7bbca;line-height:1.75;font-size:16px;max-width:650px}.hero-actions{display:flex;gap:11px;flex-wrap:wrap;margin-top:28px}.hero-panel{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);padding:22px;border-radius:26px}.journey-step{display:flex;gap:12px;padding:14px 0;border-bottom:1px solid rgba(255,255,255,.08)}.journey-step:last-child{border:0}.journey-step .num{width:30px;height:30px;border-radius:9px;background:var(--gold);color:var(--navy);display:grid;place-items:center;font-weight:900;flex:0 0 auto}.journey-step small{display:block;color:#b7bbca;margin-top:4px;line-height:1.45}.stats-strip{display:grid;grid-template-columns:repeat(4,1fr);background:var(--line);gap:1px}.stats-strip>div{background:var(--paper);padding:24px clamp(16px,4vw,38px)}.stats-strip strong{display:block;font-size:27px}.stats-strip span{font-size:12px;color:var(--muted)}.program-card .swatch{width:42px;height:42px;border-radius:13px;margin-bottom:15px}.program-card h3{margin:0}.program-card p{font-size:13px;line-height:1.55;color:var(--muted);min-height:41px}.program-card .price{font-weight:900;margin:12px 0 16px}.feature-list{display:grid;gap:9px;margin:15px 0}.feature-list span{font-size:13px;display:flex;gap:8px;align-items:flex-start}.feature-list span:before{content:"✓";color:var(--success);font-weight:900}.public-project-card .project-cover{height:118px;border-radius:13px;background:linear-gradient(135deg,var(--navy2),var(--navy3));display:flex;align-items:flex-end;padding:14px;color:#fff;margin-bottom:14px}.public-project-card h3{margin:0}.public-project-card p{font-size:13px;color:var(--muted);line-height:1.5}.footer{background:var(--navy);color:#fff;padding:40px 0}.footer-grid{display:grid;grid-template-columns:1.6fr 1fr 1fr 1fr;gap:25px}.footer p,.footer button{font-size:12.5px;color:#b7bbca;line-height:1.7}.footer button{display:block;border:0;background:transparent;padding:3px 0}.footer h4{margin:0 0 10px}.detail-wrap{width:min(920px,calc(100% - 34px));margin:0 auto;padding:48px 0}.back{display:inline-flex;align-items:center;gap:7px;color:var(--muted);font-size:13px;font-weight:750;margin-bottom:18px;cursor:pointer}.meta{display:flex;gap:16px;flex-wrap:wrap;color:#4d5060;font-size:13px;margin:20px 0}.agenda-row{display:flex;gap:12px;padding:13px 0;border-top:1px solid var(--line);font-size:13.5px}.agenda-row:first-child{border-top:0}.form-card{width:min(540px,100%);margin:34px auto}.field{display:grid;gap:6px;margin-bottom:13px}.field label{font-size:11.5px;color:#555867;font-weight:850}.input,.select,.textarea{width:100%;border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:11px;padding:12px 13px;outline:none}.textarea{min-height:100px;resize:vertical}.input:focus,.select:focus,.textarea:focus{border-color:var(--gold);box-shadow:0 0 0 3px rgba(244,174,61,.15)}.stepper{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:20px}.stepper i{height:5px;border-radius:999px;background:var(--line)}.stepper i.active{background:var(--gold)}.choice{display:flex;gap:9px;align-items:center;border:1px solid var(--line);border-radius:11px;padding:11px 12px;margin:7px 0;background:#fff}.notice{border-left:4px solid var(--gold);background:#fff8e7;padding:13px 15px;border-radius:0 12px 12px 0;font-size:12.5px;color:#604a1a;line-height:1.55}
+    .app-layout{min-height:calc(100vh - 54px);display:flex;background:var(--paper)}.sidebar{width:244px;background:var(--navy);color:#fff;padding:20px 14px;position:sticky;top:54px;height:calc(100vh - 54px);overflow:auto;flex:0 0 auto}.sidebar-head{padding:0 9px 20px}.side-section{font-size:9.5px;letter-spacing:.12em;text-transform:uppercase;color:#6f789d;font-weight:900;padding:14px 10px 6px}.side-link{display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:99px;margin:2px 0;color:#b6bbcd;font-size:13px;font-weight:720;cursor:pointer}.side-link:hover{background:rgba(255,255,255,.06);color:#fff}.side-link.active{background:rgba(244,174,61,.15);color:var(--gold)}.side-link .count{margin-left:auto;font-size:10px;background:rgba(255,255,255,.1);padding:2px 6px;border-radius:999px}.app-main{flex:1;min-width:0;padding:30px clamp(18px,4vw,42px) 80px}.app-top{display:flex;align-items:flex-start;justify-content:space-between;gap:15px;margin-bottom:22px}.app-top h1{font-size:28px}.top-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.avatar{width:38px;height:38px;border-radius:50%;background:linear-gradient(135deg,var(--gold),var(--coral));display:grid;place-items:center;color:var(--navy);font-weight:900;background-size:cover;background-position:center}.next-action{background:var(--navy);color:#fff;border-radius:20px;padding:20px;display:flex;gap:14px;align-items:center;margin:18px 0 22px}.next-action .round{width:40px;height:40px;border-radius:13px;background:var(--gold);display:grid;place-items:center;color:var(--navy);font-weight:900}.next-action small{display:block;color:var(--gold);font-weight:900;text-transform:uppercase;letter-spacing:.08em}.metric{background:#fff;border:1px solid var(--line);border-radius:16px;padding:18px}.metric .value{font-size:26px;font-weight:900;margin:7px 0 3px}.metric .label{font-size:12px;color:var(--muted)}.metric .trend{font-size:11px;color:var(--success);margin-top:7px}.progress{height:7px;border-radius:999px;background:var(--line);overflow:hidden}.progress i{display:block;height:100%;background:var(--gold);border-radius:inherit}.list{background:#fff;border:1px solid var(--line);border-radius:16px;overflow:hidden}.list-row{display:flex;align-items:center;gap:12px;padding:14px 16px;border-top:1px solid var(--line)}.list-row:first-child{border-top:0}.list-row.click:hover{background:#fbfaf7}.list-row .title{font-size:13.5px;font-weight:800}.list-row .sub{font-size:11.5px;color:var(--muted);margin-top:3px}.list-row .chev{margin-left:auto;color:#aaa}.icon-box{width:36px;height:36px;border-radius:11px;background:var(--soft);display:grid;place-items:center;flex:0 0 auto}.mobile-bottom{display:none}.mobile-head{display:none}
+    .project-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}.project-card .cover{height:95px;border-radius:13px;background:linear-gradient(135deg,var(--navy2),var(--navy3));margin-bottom:14px;padding:13px;display:flex;align-items:flex-end;color:#fff}.project-card h3{margin:0 0 5px}.project-card p{font-size:12.5px;color:var(--muted);line-height:1.5}.project-layout{display:grid;grid-template-columns:minmax(0,1.8fr) minmax(260px,.72fr);gap:18px}.tabs{display:flex;gap:3px;overflow:auto;border-bottom:1px solid var(--line);margin:18px 0}.tab{white-space:nowrap;border:0;background:transparent;padding:10px 13px;color:var(--muted);font-weight:780;font-size:12.5px;border-bottom:2px solid transparent}.tab.active{color:var(--ink);border-color:var(--gold)}.stage-flow{display:flex;align-items:center;overflow:auto;padding:4px 0 12px}.stage{min-width:116px;display:flex;align-items:center;gap:7px;font-size:11px;color:var(--muted)}.stage:after{content:"";width:30px;height:1px;background:var(--line)}.stage:last-child:after{display:none}.stage b{width:23px;height:23px;border-radius:50%;display:grid;place-items:center;background:var(--soft);font-size:10px}.stage.done b{background:var(--mint)}.stage.current{color:var(--ink);font-weight:850}.stage.current b{background:var(--gold)}.kanban{display:grid;grid-template-columns:repeat(3,minmax(220px,1fr));gap:12px;overflow:auto}.kanban-col{background:var(--soft);border-radius:15px;padding:12px;min-height:260px}.kanban-col h4{font-size:12px;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);margin:0 0 10px}.task{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px;margin:8px 0}.task h5{font-size:13px;margin:0 0 6px}.task p{font-size:11px;color:var(--muted);margin:0}.privacy-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.privacy-option{border:1px solid var(--line);border-radius:13px;padding:13px;background:#fff}.privacy-option.active{border-color:var(--gold);box-shadow:0 0 0 3px rgba(244,174,61,.12)}.timeline{position:relative;padding-left:24px}.timeline:before{content:"";position:absolute;left:7px;top:5px;bottom:5px;width:2px;background:var(--line)}.timeline-item{position:relative;margin:0 0 16px}.timeline-item:before{content:"";position:absolute;left:-21px;top:4px;width:10px;height:10px;border-radius:50%;background:var(--gold)}.timeline-item .time{font-size:10.5px;color:var(--muted)}.timeline-item .text{font-size:12.5px;margin-top:3px}
+    .post-composer{display:flex;gap:11px;align-items:center}.post{max-width:700px}.post-head{display:flex;gap:10px;align-items:center}.post p{font-size:14px;line-height:1.58}.post-actions{display:flex;gap:17px;color:var(--muted);font-size:12px}.space-chips{display:flex;gap:7px;overflow:auto;padding-bottom:6px}.space-chip{border:1px solid var(--line);background:#fff;padding:8px 11px;border-radius:999px;font-size:11.5px;font-weight:800;white-space:nowrap}.space-chip.active{background:var(--navy);color:#fff;border-color:var(--navy)}.resource-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:15px}.resource-card .thumb{height:100px;border-radius:13px;background:linear-gradient(135deg,#ede5d3,#fff5db);display:grid;place-items:center;font-size:30px}.locked{opacity:.65}.locked .thumb{filter:grayscale(.4)}.event-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px}.ticket{background:var(--navy);color:#fff;border-radius:20px;padding:20px;display:grid;grid-template-columns:1fr auto;gap:16px}.qr{width:116px;height:116px;background:#fff;border-radius:10px;padding:8px;display:grid;grid-template-columns:repeat(11,1fr);grid-template-rows:repeat(11,1fr);gap:1px}.qr i{background:transparent}.qr i.on{background:#111}.session-card{display:grid;grid-template-columns:100px 1fr auto;gap:14px;align-items:center}.session-date{background:var(--soft);border-radius:13px;padding:12px;text-align:center}.session-date strong{display:block;font-size:20px}.pay-card{border:2px solid transparent}.pay-card.featured{border-color:var(--gold);position:relative}.pay-card.featured:before{content:"Recommandé";position:absolute;top:-11px;right:16px;background:var(--gold);padding:4px 9px;border-radius:999px;font-size:10px;font-weight:900}.receipt{display:grid;grid-template-columns:1fr auto;gap:12px;padding:13px;border:1px solid var(--line);border-radius:12px;background:#fff}.notification{display:flex;gap:12px;padding:14px;border:1px solid var(--line);border-radius:14px;background:#fff}.notification.unread{border-left:4px solid var(--gold)}
+    .modal-backdrop{position:fixed;inset:0;z-index:2000;background:rgba(9,12,28,.72);display:grid;place-items:center;padding:18px}.modal{width:min(620px,100%);max-height:90vh;overflow:auto;background:var(--paper);border-radius:22px;padding:22px;box-shadow:0 24px 80px rgba(0,0,0,.3)}.modal-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:16px}.close{border:0;background:var(--soft);width:34px;height:34px;border-radius:10px;font-size:20px}.toast-wrap{position:fixed;right:18px;bottom:18px;z-index:2500;display:grid;gap:8px}.toast{background:var(--navy);color:#fff;padding:13px 15px;border-radius:13px;box-shadow:var(--shadow);font-size:12.5px;min-width:250px}.toast b{display:block;margin-bottom:3px}.toast span{color:#b7bbca}.toast.success{border-left:4px solid var(--mint)}.toast.warning{border-left:4px solid var(--gold)}
+
+    /* STYLES: Chat, Story 24h & Bloc-notes */
+    .chat-box{display:flex;flex-direction:column;height:480px;background:#fff;border:1px solid var(--line);border-radius:var(--radius);overflow:hidden}
+    .chat-msg{padding:10px 14px;border-bottom:1px solid var(--soft);display:flex;gap:10px;align-items:flex-start}
+    .chat-msg.mine{background:#fdfbf7}
+    .story-photo{width:100%;max-height:280px;object-fit:cover;border-radius:12px;margin:10px 0;border:1px solid var(--line)}
+    .timer-badge{background:rgba(237,107,90,.15);color:var(--danger);font-size:11px;font-weight:800;padding:3px 9px;border-radius:999px;display:inline-flex;align-items:center;gap:4px}
+    .notes-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:16px}
+
+    @media(max-width:980px){.public-links{display:none}.mobile-menu{display:block}.hero-grid{grid-template-columns:1fr}.hero-panel{max-width:650px}.grid-4{grid-template-columns:repeat(2,1fr)}.grid-3,.project-grid,.resource-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.footer-grid{grid-template-columns:repeat(2,1fr)}.sidebar{width:210px}.project-layout{grid-template-columns:1fr}}
+    @media(max-width:760px){.demo-hint{display:none}.demo-bar{padding:8px}.demo-spacer{display:none}.public-nav{top:98px}.public-actions .btn-outline{display:none}.hero{padding:55px 0;min-height:auto}.hero h1{font-size:42px}.stats-strip{grid-template-columns:repeat(2,1fr)}.grid-2,.grid-3,.grid-4,.project-grid,.resource-grid,.event-grid{grid-template-columns:1fr}.event-banner{align-items:flex-start;flex-direction:column}.footer-grid{grid-template-columns:1fr}.sidebar{display:none}.app-main{padding:20px 15px 92px}.mobile-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px}.mobile-bottom{display:grid;position:fixed;bottom:0;left:0;right:0;z-index:1000;grid-template-columns:repeat(5,1fr);padding:8px 5px calc(8px + env(safe-area-inset-bottom));background:rgba(13,18,39,.97);border-top:1px solid rgba(255,255,255,.08)}.mobile-bottom button{border:0;background:transparent;color:#9198b1;font-size:9.5px;display:grid;place-items:center;gap:3px}.mobile-bottom button b{font-size:17px}.mobile-bottom button.active{color:var(--gold)}.app-top{display:none}.ticket{grid-template-columns:1fr}.qr{margin:auto}.session-card{grid-template-columns:72px 1fr}.session-card .btn{grid-column:1/-1}.toast-wrap{left:12px;right:12px;bottom:86px}.toast{min-width:0}.public-nav{padding:12px 14px}.container{width:min(100% - 26px,1180px)}}
+    @media(max-width:480px){.demo-bar{top:0}.demo-label{width:100%}.public-nav{top:116px}.hero h1{font-size:36px}.hero-actions .btn{width:100%}.grid-2,.grid-3,.grid-4{grid-template-columns:1fr}.card{padding:16px}.stage{min-width:105px}.privacy-grid{grid-template-columns:1fr}.top-actions{display:none}}
+    @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
+  </style>
+</head>
+<body>
+  <noscript><div style="padding:20px;font-family:system-ui">Cette démonstration nécessite JavaScript activé dans le navigateur.</div></noscript>
+  <div id="app"></div>
+  <div id="modal-root"></div>
+  <div id="toast-root" class="toast-wrap" aria-live="polite"></div>
+<script>
+(()=>{
+  'use strict';
+  const STORAGE='afritech_complete_prototype_v1';
+  const DEFAULT={
+    space:'public',route:'landing',role:'Gratuit',projectTab:'Vue générale',activeProject:1,communitySpace:'Général',onboardingStep:0,
+    chatTab:'vip', freeChatCount:0, activePrivateRecipient:'Grace Mwamba',
+    notes:[
+      {id:1,title:'Idée Kivu Market',content:'Ajouter un mode hors-ligne pour la saisie des stocks par les commerçants.',date:'Hier'},
+      {id:2,title:'Contact partenaire',content:'Contacter Grace Mwamba pour valider l’architecture de mise en relation.',date:'Aujourd’hui'}
+    ],
+    chatMessages:[
+      {id:1,author:'Yannick K.',role:'Founder',type:'vip',text:'Salut les VIP ! Des retours sur la nouvelle grille tarifaire ?',time:'10:14'},
+      {id:2,author:'Grace M.',role:'Builder',type:'vip',text:'Le prototype AgriLink fonctionne à merveille sur le terrain !',time:'10:20'},
+      {id:3,author:'Patrick I.',role:'Gratuit',type:'free',text:'Bonjour la communauté ! Des développeurs React à Lubumbashi ?',time:'09:30'}
+    ],
+    adminSupportChat:[
+      {id:1, sender:'user', userName:'Divine Tshisekedi', userEmail:'divine@example.test', text:'Bonjour l’équipe AfriTech, comment rejoindre la prochaine cohorte Founder ?', time:'Hier à 15:10'},
+      {id:2, sender:'admin', userName:'Admin AfriTech', userEmail:'admin@afritech.hub', text:'Bonjour Divine ! Les candidatures ouvrent la semaine prochaine. Votre dossier est bien pré-enregistré.', time:'Hier à 16:00'}
+    ],
+    privateMessages:[
+      {id:1, from:'Grace Mwamba', to:'Divine Tshisekedi', text:'Salut Divine ! As-tu 10 min pour revoir le prototype Kivu Market ?', time:'10:15'},
+      {id:2, from:'Divine Tshisekedi', to:'Grace Mwamba', text:'Salut Grace, oui absolument ! Je regarde tes derniers retours.', time:'10:20'}
+    ],
+    serviceRequests:[
+      {id:1, author:'Divine Tshisekedi', email:'divine@example.test', title:'Assistance intégration API Payment', category:'Développement', description:'Besoin d’un accompagnement technique pour raccorder le module Mobile Money.', status:'Nouveau', date:'Aujourd’hui à 11:20'}
+    ],
+    proposedProjects:[
+      {id:1, author:'Grace Mwamba', email:'grace@example.test', name:'AgriTrace RDC', category:'Agritech', description:'Solution de traçabilité des produits agricoles de la ferme aux marchés.', helpNeeded:'Mentorat & Cohorte Builder', status:'Nouveau', date:'Hier à 16:45'}
+    ],
+    content:{heroTitle:'Transformez votre intérêt pour la technologie en projet réel.',heroText:'AfriTech Hub rassemble événements, communauté, ressources, projets et accompagnement pour aider les talents congolais et africains à construire, publier, tester et lancer.',about:'AfriTech construit un environnement où les talents deviennent des builders et où les idées deviennent des produits.'},
+    profile:{name:'Divine Tshisekedi',city:'Lubumbashi',country:'RDC',completion:72,skills:['Design produit','React','Recherche utilisateur'],availability:'Disponible 6 h/semaine',avatarUrl:null},
+    projects:[
+      {id:1,name:'Kivu Market',cat:'Marketplace',stage:'Prototype',progress:62,visibility:'Privé',summary:'Une place de marché légère qui connecte producteurs locaux et acheteurs.',target:'Commerçants et producteurs urbains',next:'Tester le nouveau parcours vendeur',github:'github.com/demo/kivu-market',demo:'kivu-market.demo',members:['Divine T.','Emmanuel B.'],tasks:[{id:11,title:'Finaliser le formulaire vendeur',status:'Terminé',priority:'Haute'},{id:12,title:'Tester avec 10 commerçants',status:'En cours',priority:'Haute'},{id:13,title:'Préparer la démo AfriTech Day',status:'À faire',priority:'Moyenne'}],deliverables:[{name:'Prototype Figma',status:'Validé'},{name:'Rapport de test terrain',status:'À revoir'}]},
+      {id:2,name:'SoleilPay',cat:'Fintech',stage:'Validation',progress:28,visibility:'Équipe',summary:'Un outil simplifié pour suivre paiements et dépenses de petites entreprises.',target:'TPE et petits commerces',next:'Interroger cinq commerçants',github:'—',demo:'—',members:['Divine T.'],tasks:[{id:21,title:'Définir les hypothèses',status:'Terminé',priority:'Haute'},{id:22,title:'Créer le questionnaire',status:'À faire',priority:'Haute'}],deliverables:[{name:'Note de validation',status:'Brouillon'}]},
+      {id:3,name:'AgriLink RDC',cat:'Agritech',stage:'Lancement',progress:88,visibility:'Public',summary:'Un annuaire et service de mise en relation entre producteurs agricoles et acheteurs.',target:'Agriculteurs, hôtels et marchés',next:'Mesurer les premières commandes',github:'github.com/demo/agrilink',demo:'agrilink.demo',members:['Grace M.','Patrick I.'],tasks:[{id:31,title:'Publier la landing page',status:'Terminé',priority:'Haute'},{id:32,title:'Mesurer les conversions',status:'En cours',priority:'Moyenne'}],deliverables:[{name:'MVP public',status:'Validé'}]}
+    ],
+    posts:[
+      {
+        id:1,
+        author:'Grace Mwamba',
+        role:'Builder · Cohorte 4',
+        space:'Builder',
+        text:'Notre MVP AgriLink vient de passer son premier test terrain à Lubumbashi 🎉',
+        likes:24,
+        comments:1,
+        commentList:[
+          {id:101, author:'Divine Tshisekedi', role:'Premium', text:'Bravo Grace ! Les retours des utilisateurs sont excellents.', time:'Hier à 14:20', replies:[{id:1011, author:'Grace Mwamba', role:'Builder', text:'Merci Divine ! On continue les tests cette semaine.', time:'Hier à 15:00'}]}
+        ],
+        visibility:'Communauté uniquement',
+        photo:'https://images.unsplash.com/photo-1531403009284-440f080d1e12?auto=format&fit=crop&w=600&q=80',
+        photoExpires:'Expire dans 21h 35m',
+        shares:2
+      },
+      {id:2,author:'Yannick Kalonji',role:'Founder',space:'Founder',text:'Je recherche un collaborateur React Native pour SoleilPay, disponible environ 10 h par semaine.',likes:11,comments:0,commentList:[],visibility:'Publique (Visible par tous)',photo:null,photoExpires:null,shares:1},
+      {id:3,author:'Équipe AfriTech',role:'Annonce officielle',space:'Général',text:'Les inscriptions pour AfriTech Day sont ouvertes. Les places sont limitées.',likes:58,comments:0,commentList:[],visibility:'Publique (Visible par tous)',photo:null,photoExpires:null,shares:8}
+    ],
+    notifications:[
+      {id:1,title:'Nouvelle tâche Builder',text:'Tester le parcours vendeur avant vendredi.',type:'Projet',unread:true},
+      {id:2,title:'Billet disponible',text:'Votre billet AfriTech Day et son QR code sont prêts.',type:'Événement',unread:true},
+      {id:3,title:'Paiement confirmé',text:'Votre reçu Premium de juillet est disponible.',type:'Paiement',unread:false}
+    ],
+    users:[
+      {id:1,name:'Grace Mwamba',email:'grace@example.test',status:'Builder',city:'Lubumbashi',cohort:'Builder 04',flag:'—',projects:2},
+      {id:2,name:'Yannick Kalonji',email:'yannick@example.test',status:'Founder',city:'Kinshasa',cohort:'—',flag:'Paiement en attente',projects:1},
+      {id:3,name:'Divine Tshisekedi',email:'divine@example.test',status:'Premium',city:'Lubumbashi',cohort:'—',flag:'—',projects:3},
+      {id:4,name:'Patrick Ilunga',email:'patrick@example.test',status:'Gratuit',city:'Likasi',cohort:'—',flag:'Profil incomplet',projects:0}
+    ]
+  };
+
+  const clone=o=>JSON.parse(JSON.stringify(o));
+  let state=load();
+  function load(){
+    try{
+      const v=localStorage.getItem(STORAGE);
+      if(v){
+        const parsed=JSON.parse(v);
+        return Object.assign(clone(DEFAULT),parsed);
+      }
+    }catch(_){ }
+    return clone(DEFAULT);
+  }
+  function save(){try{localStorage.setItem(STORAGE,JSON.stringify(state))}catch(_){ }}
+
+  if(state.space === 'admin') {
+    state.space = 'public';
+    state.route = 'landing';
+  }
+
+  if(!state.notes) state.notes = clone(DEFAULT.notes);
+  if(!state.chatMessages) state.chatMessages = clone(DEFAULT.chatMessages);
+  if(!state.serviceRequests) state.serviceRequests = clone(DEFAULT.serviceRequests);
+  if(!state.proposedProjects) state.proposedProjects = clone(DEFAULT.proposedProjects);
+  if(!state.adminSupportChat) state.adminSupportChat = clone(DEFAULT.adminSupportChat);
+  if(!state.privateMessages) state.privateMessages = clone(DEFAULT.privateMessages);
+  if(!state.activePrivateRecipient) state.activePrivateRecipient = 'Grace Mwamba';
+  if(state.freeChatCount===undefined) state.freeChatCount = 0;
+  if(!state.chatTab) state.chatTab = 'vip';
+  if(state.profile && state.profile.avatarUrl === undefined) state.profile.avatarUrl = null;
+
+  const esc=s=>String(s??'').replace(/[&<>'"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;',"'":'&#39;','"':'&quot;'}[c]));
+  const money=n=>new Intl.NumberFormat('fr-FR',{style:'currency',currency:'USD',maximumFractionDigits:0}).format(n);
+  const mark=()=>`<span class="mark" aria-hidden="true"><b></b><i></i><i></i><i></i><i></i></span>`;
+  const badge=(t,c='')=>`<span class="badge ${c}">${esc(t)}</span>`;
+  const btn=(t,c='btn-primary',action='',extra='')=>`<button class="btn ${c}" ${action?`data-action="${esc(action)}"`:''} ${extra}>${t}</button>`;
+  const card=(body,c='')=>`<div class="card ${c}">${body}</div>`;
+  const progress=n=>`<div class="progress"><i style="width:${Math.max(0,Math.min(100,Number(n)||0))}%"></i></div>`;
+  const toast=(title,text='',kind='success')=>{const root=document.getElementById('toast-root');const el=document.createElement('div');el.className=`toast ${kind}`;el.innerHTML=`<b>${esc(title)}</b>${text?`<span>${esc(text)}</span>`:''}`;root.appendChild(el);setTimeout(()=>el.remove(),3200)};
+  function openModal(body){document.getElementById('modal-root').innerHTML=`<div class="modal-backdrop"><div class="modal" role="dialog" aria-modal="true">${body}</div></div>`}
+  function closeModal(){document.getElementById('modal-root').innerHTML=''}
+  
+  function demoBar(){
+    const spaces=[['public','Site public'],['member','Espace membre']];
+    const roles=['Gratuit','Premium','Builder','Founder'];
+    return `<div class="demo-bar"><span class="demo-label">Portail Utilisateur</span>${spaces.map(([id,l])=>`<button class="demo-btn ${state.space===id?'active':''}" data-space="${id}">${l}</button>`).join('')}${state.space==='member'?`<span class="demo-label" style="margin-left:6px">Statut</span>${roles.map(r=>`<button class="demo-btn role ${state.role===r?'active':''}" data-role="${r}">${r}</button>`).join('')}`:''}<span class="demo-spacer"></span><span class="demo-hint">Données fictives · aucun réseau · navigation locale</span><button class="demo-reset" data-action="reset-demo">Réinitialiser</button></div>`;
+  }
+  const route=(r,space=state.space)=>{state.space=space;state.route=r;save();render();window.scrollTo({top:0,behavior:'smooth'})};
+  function publicNav(){return `<nav class="public-nav"><button class="brand" style="border:0;background:transparent" data-go="landing">${mark()}<span>AfriTech Hub</span></button><div class="public-links"><button data-go="landing">Accueil</button><button data-go="about">À propos</button><button data-go="event">AfriTech Day</button><button data-go="programs">Programmes</button><button data-go="public-projects">Projets publics</button><button data-go="pricing">Tarifs</button><button data-go="faq">FAQ</button></div><div class="public-actions">${btn('Connexion','btn-outline btn-sm','login')}${btn('Créer un compte','btn-primary btn-sm','signup')}</div><button class="mobile-menu" data-action="mobile-menu" aria-label="Ouvrir le menu">☰</button></nav>`}
+  function footer(){return `<footer class="footer"><div class="container footer-grid"><div><div class="brand">${mark()}<span>AfriTech Hub</span></div><p>L’espace numérique qui transforme l’intérêt technologique en compétences visibles, projets construits et opportunités économiques.</p></div><div><h4>Découvrir</h4><button data-go="about">À propos</button><button data-go="event">AfriTech Day</button><button data-go="public-projects">Projets publics</button></div><div><h4>Programmes</h4><button data-go="programs">Premium</button><button data-go="programs">Builder</button><button data-go="programs">Founder</button></div><div><h4>Informations</h4><button data-go="faq">FAQ</button><button data-go="contact">Contact</button><button data-go="legal">Confidentialité et règles</button></div></div></footer>`}
+  const publicPage=body=>`${publicNav()}${body}${footer()}`;
+  function landing(){const publicProjects=state.projects.filter(p=>p.visibility==='Public').slice(0,3);return publicPage(`<section class="hero"><div class="container hero-grid"><div><span class="badge gold">L’écosystème technologique de la RDC</span><h1>${esc(state.content.heroTitle)}</h1><p>${esc(state.content.heroText)}</p><div class="hero-actions">${btn('🚀 Participer à AfriTech Day','btn-primary','event')}${btn('🧭 Découvrir les programmes','btn-ghost','programs')}</div></div><div class="hero-panel"><div class="eyebrow" style="color:var(--gold)">Le parcours AfriTech</div>${[['1','Découvrir','Événements, communauté et orientation'],['2','Construire','Projet, tâches, jalons et livrables'],['3','Être accompagné','Builder ou Founder selon le niveau'],['4','Publier et lancer','Portfolio, tests et premiers utilisateurs']].map(x=>`<div class="journey-step"><span class="num">${x[0]}</span><div><b>${x[1]}</b><small>${x[2]}</small></div></div>`).join('')}</div></div></section><div class="stats-strip"><div><strong>1 284</strong><span>membres de démonstration</span></div><div><strong>36</strong><span>projets actifs</span></div><div><strong>8</strong><span>cohortes organisées</span></div><div><strong>94 %</strong><span>présence événementielle</span></div></div><section class="section"><div class="container"><div class="page-title"><div class="eyebrow">Les offres</div><h2>Un parcours adapté à chaque niveau</h2><p>Commencer gratuitement, progresser avec Premium, construire dans Builder ou lancer avec Founder.</p></div><div class="grid grid-4">${programCards()}</div></div></section><section class="section" style="padding-top:0"><div class="container"><div class="row-between wrap page-title"><div><div class="eyebrow">Projets publics</div><h2>Voir ce que la communauté construit</h2></div>${btn('Tous les projets →','btn-soft btn-sm','public-projects')}</div><div class="grid grid-3">${publicProjects.map(publicProjectCard).join('')}</div></div></section><section class="section" style="padding-top:0"><div class="container"><div class="card gold row-between wrap"><div><div class="eyebrow">Prochain événement</div><h2 style="margin:6px 0">AfriTech Day — Likasi</h2><div>Une journée d’initiation, de démonstration et de découverte des talents.</div></div>${btn('Voir l’événement →','btn-dark','event')}</div></div></section>`)}
+  function programCards(){const ps=[{name:'Open',price:'Gratuit',color:'var(--blue)',desc:'Découvrir, rejoindre la communauté et commencer un premier projet.',features:['Profil et portfolio','Communauté générale','Chat Général limité (5 msgs)','Projets de base']},{name:'Premium',price:'Mensuel ou trimestriel',color:'var(--mint)',desc:'Accéder aux ressources et activités réservées pour progresser régulièrement.',features:['Chat VIP Premium illimité','Photos de projet 24h (Stories)','Bloc-notes privé','Publications publiques/privées']},{name:'Builder',price:'Programme de 8 semaines',color:'var(--gold)',desc:'Transformer une idée en prototype ou MVP publié avec une cohorte.',features:['Maximum 30 participants','Jalons et livrables','Accès VIP & Bloc-notes','Premium inclus']},{name:'Founder',price:'Programme de 12 semaines',color:'var(--coral)',desc:'Transformer un produit avancé en activité, avec suivi individuel.',features:['Maximum 10 projets actifs','Sessions individuelles','Accès VIP & Bloc-notes','Premium inclus']}];return ps.map(p=>`<div class="card program-card click"><div class="swatch" style="background:${p.color}"></div><h3>${p.name}</h3><p>${p.desc}</p><div class="feature-list">${p.features.map(f=>`<span>${f}</span>`).join('')}</div><div class="price">${p.price}</div>${btn(p.name==='Founder'?'Candidater':'Découvrir','btn-dark btn-sm',`choose-public-plan:${p.name}`)}</div>`).join('')}
+  function publicProjectCard(p){return `<div class="card public-project-card click" data-action="open-public-project:${p.id}"><div class="project-cover"><div><span class="badge gold">${esc(p.cat)}</span><h3 style="margin:9px 0 0">${esc(p.name)}</h3></div></div><p>${esc(p.summary)}</p><div class="row-between"><span class="small muted">Étape : ${esc(p.stage)}</span><span class="strong">Voir →</span></div></div>`}
+  function about(){return publicPage(`<div class="detail-wrap"><span class="back" data-go="landing">← Accueil</span><div class="eyebrow">À propos</div><h1>AfriTech transforme des talents en constructeurs.</h1><p class="section-subtitle">${esc(state.content.about)}</p><div class="grid grid-3">${card('<h3>Le problème</h3><p class="muted">Les ressources existent, mais beaucoup de personnes manquent de parcours, de suivi et d’un environnement pour terminer un produit.</p>')}${card('<h3>La mission</h3><p class="muted">Organiser le passage de la découverte à la construction, puis au test et au lancement d’un projet réel.</p>')}${card('<h3>La différence</h3><p class="muted">AfriTech relie événements, projets, communauté, ressources et accompagnement autour d’un même membre.</p>')}</div><div class="card dark" style="margin-top:18px"><h2>Le résultat recherché</h2><p style="color:#b7bbca">Un membre ne doit pas seulement apprendre. Il doit pouvoir montrer un portfolio, un prototype, un MVP, des tests utilisateurs et une progression vérifiable.</p></div></div>`)}
+  function eventPage(){return publicPage(`<div class="detail-wrap"><span class="back" data-go="landing">← Accueil</span><span class="badge mint">Événement phare</span><h1>AfriTech Day 2026</h1><p class="section-subtitle">Une journée en présentiel pour découvrir le coding moderne, l’intelligence artificielle, les produits numériques et les possibilités de construction technologique.</p><div class="meta"><span>📅 14 novembre 2026</span><span>📍 Likasi, Haut-Katanga</span><span>👥 300 places</span><span>🎟️ Entrée gratuite</span></div><div class="grid grid-2"><div class="card"><h3>Programme</h3>${['08h30 — Accueil et contrôle des billets','09h30 — Comprendre le monde technologique','11h00 — Démonstrations de produits','13h30 — Ateliers pratiques','16h00 — Présentation des parcours AfriTech'].map(x=>`<div class="agenda-row">🕒 <span>${x}</span></div>`).join('')}</div><div class="card"><h3>Ce que le participant obtient</h3><div class="feature-list"><span>Un diagnostic de niveau et d’objectifs</span><span>Une première action pratique</span><span>Un billet QR et un espace membre</span><span>Une orientation vers Open, Premium, Builder ou Founder</span></div>${btn('S’inscrire et recevoir un billet','btn-primary btn-block','signup-event')}</div></div><div class="notice" style="margin-top:18px">Lorsque la capacité est atteinte, l’inscription passe automatiquement sur la liste d’attente.</div></div>`)}
+  function programsPage(){return publicPage(`<div class="detail-wrap" style="max-width:1100px"><span class="back" data-go="landing">← Accueil</span><div class="page-title"><div class="eyebrow">Programmes</div><h1>Choisissez le niveau d’accompagnement adapté</h1><p>Les prix affichés dans cette démonstration sont fictifs et devront être administrables.</p></div><div class="grid grid-4">${programCards()}</div><div class="card" style="margin-top:20px"><h3>Passage entre les offres</h3><p class="muted">Un membre conserve son profil, ses projets, ses paiements et son historique lorsqu’il évolue de Premium vers Builder ou Founder. L’entrée dépend des places disponibles et de l’admissibilité.</p></div></div>`)}
+  function publicProjects(){return publicPage(`<div class="detail-wrap" style="max-width:1100px"><span class="back" data-go="landing">← Accueil</span><div class="page-title"><div class="eyebrow">Portfolio collectif</div><h1>Projets publics</h1><p>Seules les informations explicitement rendues publiques par les propriétaires apparaissent ici.</p></div><div class="grid grid-3">${state.projects.filter(p=>p.visibility==='Public').map(publicProjectCard).join('')||'<div class="empty">Aucun projet public pour le moment.</div>'}</div></div>`)}
+  function publicProjectDetail(id){const p=state.projects.find(x=>String(x.id)===String(id))||state.projects[2];return publicPage(`<div class="detail-wrap"><span class="back" data-go="public-projects">← Projets publics</span><div class="row-between wrap"><div><span class="badge gold">${esc(p.cat)}</span><h1>${esc(p.name)}</h1></div>${badge(p.stage,'mint')}</div><p class="section-subtitle">${esc(p.summary)}</p><div class="grid grid-2"><div class="card"><h3>Problème et public cible</h3><p class="muted">${esc(p.target)}</p><h3>Prochaine étape publique</h3><p>${esc(p.next)}</p></div><div class="card"><h3>Équipe</h3>${p.members.map(m=>`<div class="list-row"><span class="avatar" style="width:32px;height:32px">${esc(m[0])}</span><div class="title">${esc(m)}</div></div>`).join('')}<button class="btn btn-soft btn-block" data-action="signup" style="margin-top:12px">Créer un compte pour collaborer</button></div></div></div>`)}
+  function pricing(){return publicPage(`<div class="detail-wrap" style="max-width:1100px"><span class="back" data-go="landing">← Accueil</span><div class="page-title"><div class="eyebrow">Tarifs</div><h1>Des offres administrables, jamais codées en dur</h1><p>Les valeurs ci-dessous servent uniquement à illustrer l’interface.</p></div><div class="grid grid-4">${programCards()}</div><div class="notice" style="margin-top:18px">Paiement prévu en USD par carte et Mobile Money automatisé. Un reçu est généré après succès et une facture complète peut être demandée.</div></div>`)}
+  function faq(){const qs=[['AfriTech Hub est-il une plateforme de cours ?','Non. C’est un système de projets, d’événements, de communauté et d’accompagnement. Un centre de ressources léger existe, mais l’Academy complète est prévue plus tard.'],['Mes projets sont-ils publics ?','Non. Un nouveau projet est privé par défaut. Le propriétaire choisit les personnes ou espaces qui peuvent y accéder.'],['Comment fonctionne Builder ?','Builder est un parcours en cohorte de huit semaines, limité à 30 participants, destiné à produire un prototype ou MVP.'],['Comment fonctionne Founder ?','Founder accompagne au maximum 10 projets actifs pendant 12 semaines, avec sessions collectives et suivi individuel.'],['AfriTech AI est-elle déjà disponible ?','Son emplacement et son futur contrat d’intégration sont préparés, mais sa logique interne est construite séparément.']];return publicPage(`<div class="detail-wrap"><span class="back" data-go="landing">← Accueil</span><div class="page-title"><div class="eyebrow">Questions fréquentes</div><h1>Comprendre AfriTech Hub</h1></div><div class="stack">${qs.map(q=>card(`<h3 style="margin:0 0 8px">${q[0]}</h3><p class="muted" style="margin:0">${q[1]}</p>`)).join('')}</div></div>`)}
+  function contact(){return publicPage(`<div class="detail-wrap"><span class="back" data-go="landing">← Accueil</span><div class="page-title"><div class="eyebrow">Contact</div><h1>Parler à l’équipe AfriTech</h1><p>Ce formulaire est démonstratif et ne transmet aucune donnée sur Internet.</p></div><div class="form-card card"><div class="field"><label>Nom</label><input class="input" id="contact-name"></div><div class="field"><label>E-mail</label><input class="input" type="email"></div><div class="field"><label>Message</label><textarea class="textarea"></textarea></div>${btn('Envoyer le message','btn-primary btn-block','send-contact')}</div></div>`)}
+  function legal(){return publicPage(`<div class="detail-wrap"><span class="back" data-go="landing">← Accueil</span><div class="page-title"><div class="eyebrow">Cadre de confiance</div><h1>Conditions, confidentialité et propriété</h1></div><div class="stack">${card('<h3>Confidentialité</h3><p class="muted">Les données publiques, privées, administratives et financières doivent être séparées. Les consentements sont enregistrés avec date et version.</p>')}${card('<h3>Propriété des projets</h3><p class="muted">Le créateur reste propriétaire. Partager un projet ne donne pas l’autorisation de le copier ou de l’exploiter.</p>')}${card('<h3>Communauté</h3><p class="muted">Les membres peuvent signaler les contenus. Les actions de modération et leurs motifs sont historisés.</p>')}${card('<h3>Remboursements</h3><p class="muted">Les règles diffèrent entre Premium, Builder et Founder et doivent être acceptées avant paiement.</p>')}</div></div>`)}
+  function signup(event=false){const s=state.onboardingStep;return publicPage(`<div class="detail-wrap"><div class="form-card card"><div class="stepper"><i class="active"></i><i class="${s>=1?'active':''}"></i><i class="${s>=2?'active':''}"></i></div><div class="small muted">Étape ${s+1} / 3</div><h2>${s===0?'Créer votre compte':s===1?'Compléter votre profil':'Définir votre objectif'}</h2>${s===0?`<div class="field"><label>Nom complet</label><input class="input" id="signup-name" value="Divine Tshisekedi"></div><div class="field"><label>Adresse e-mail</label><input class="input" type="email" value="divine@example.test"></div><div class="field"><label>Mot de passe</label><input class="input" type="password" value="Demo-1234"></div>`:s===1?`<div class="field"><label>Ville et pays</label><input class="input" value="Lubumbashi, RDC"></div><div class="field"><label>Niveau technologique</label><select class="select"><option>Débutant</option><option selected>Intermédiaire</option><option>Avancé</option></select></div><div class="field"><label>Domaines d’intérêt</label><input class="input" value="IA, développement web, SaaS"></div><label class="choice"><input type="checkbox" checked> Je possède un ordinateur</label>`:`<label class="choice"><input type="radio" name="goal" checked> Construire un projet technologique</label><label class="choice"><input type="radio" name="goal"> Développer mes compétences</label><label class="choice"><input type="radio" name="goal"> Trouver des collaborateurs</label><label class="choice"><input type="radio" name="goal"> Lancer une activité</label><div class="field"><label>Idée de projet éventuelle</label><textarea class="textarea">Une application pour aider les petits commerces à gérer leurs ventes.</textarea></div><label class="choice"><input type="checkbox" checked> J’accepte les conditions, la confidentialité et les communications</label>`}<div class="row-between" style="margin-top:22px">${s>0?btn('← Retour','btn-soft','onboarding-back'):'<span></span>'}${s<2?btn('Continuer →','btn-primary','onboarding-next'):btn(event?'Terminer et voir mon billet':'Terminer et entrer','btn-mint',event?'finish-event-signup':'finish-signup')}</div></div></div>`)}
+
+  const memberNav=[['member-dashboard','⌂','Accueil'],['projects','▣','Projets'],['community','◎','Communauté'],['chat','💬','Chat en direct'],['notes','📝','Bloc-notes'],['resources','▤','Ressources'],['events-member','◫','Événements'],['accompaniment','◇','Accompagnement'],['notifications','●','Notifications'],['ai','✦','AfriTech AI'],['profile','♙','Profil & portfolio'],['account','◉','Compte & paiements'],['help','?','Aide & sécurité']];
+
+  function shell(body){
+    const nav=memberNav;
+    const bottom=[['member-dashboard','⌂','Accueil'],['projects','▣','Projets'],['community','◎','Communauté'],['chat','💬','Chat'],['account','☰','Plus']];
+    
+    const isFree = (state.space==='member' && state.role==='Gratuit');
+    const freeNotice = isFree ? `
+      <div class="notice" style="border-left:4px solid var(--gold);background:#fff8e7;color:#604a1a;margin-bottom:18px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap">
+        <span>⭐ Vous êtes sur le <strong>compte Gratuit</strong>. Débloquez le Chat VIP, le Bloc-notes privé, les Stories 24h et les ressources réservées.</span>
+        <button class="btn btn-primary btn-sm" data-app-route="account">Passer en Premium →</button>
+      </div>
+    ` : '';
+
+    const sidebarUpgradeBox = isFree ? `
+      <div style="margin:14px 4px 6px;padding:12px;background:rgba(244,174,61,.12);border:1px solid rgba(244,174,61,.3);border-radius:12px;text-align:center">
+        <div style="font-size:11px;font-weight:800;color:var(--gold);margin-bottom:6px">⭐ Compte Gratuit</div>
+        <button class="btn btn-primary btn-sm btn-block" data-app-route="account">Passer en Premium</button>
+      </div>
+    ` : '';
+
+    return `<div class="app-layout"><aside class="sidebar"><div class="sidebar-head"><div class="brand">${mark()}<span>AfriTech Hub</span></div><div class="tiny" style="color:#6f789d;margin-top:8px">${esc(state.role)}</div></div>${sidebarUpgradeBox}${nav.map((n,i)=>`<div class="side-link ${state.route===n[0]?'active':''}" data-app-route="${n[0]}"><span>${n[1]}</span><span>${n[2]}</span>${n[0]==='notifications'?`<span class="count">${state.notifications.filter(x=>x.unread).length}</span>`:''}</div>`).join('')}</aside><main class="app-main"><div class="mobile-head"><div class="brand">${mark()}<span>AfriTech Hub</span></div><button class="btn btn-soft btn-sm" data-action="mobile-app-menu">☰</button></div>${freeNotice}${body}</main><nav class="mobile-bottom">${bottom.map(n=>`<button class="${state.route===n[0]?'active':''}" data-app-route="${n[0]}"><b>${n[1]}</b><span>${n[2]}</span></button>`).join('')}</nav></div>`
+  }
+  
+  function top(title,sub='',actions=''){
+    const avStyle = state.profile.avatarUrl ? `background-image:url('${esc(state.profile.avatarUrl)}');background-size:cover;background-position:center;color:transparent;` : '';
+    const upgradeBtn = (state.space === 'member' && state.role === 'Gratuit') ? btn('⭐ Passer en Premium','btn-primary btn-sm','account') : '';
+    const serviceBtn = (state.space === 'member') ? btn('🛠️ Au service','btn-soft btn-sm','open-service-modal') : '';
+    const proposeBtn = (state.space === 'member') ? btn('🚀 Proposer un projet','btn-primary btn-sm','open-propose-project-modal') : '';
+    return `<div class="app-top"><div><div class="small muted">${esc(sub)}</div><h1>${esc(title)}</h1></div><div class="top-actions">${upgradeBtn}${serviceBtn}${proposeBtn}${actions}<div class="avatar" style="cursor:pointer;${avStyle}" data-action="edit-profile" title="Cliquer pour modifier le profil et la photo">DT</div></div></div>`
+  }
+
+  function nextAction(){return {Gratuit:'Compléter votre profil et créer votre premier projet',Premium:'Consulter la nouvelle checklist de validation',Builder:'Déposer le rapport de test utilisateur avant vendredi',Founder:'Préparer votre prochaine session individuelle et vos indicateurs'}[state.role]}
+
+  function dashboard(){
+    const roleColor={Gratuit:'gray',Premium:'mint',Builder:'gold',Founder:'coral'}[state.role];
+    return shell(`${top('Bonjour, Divine 👋','Votre espace personnel',badge(state.role,roleColor))}<div class="next-action"><div class="round">→</div><div><small>Prochaine action</small><strong>${esc(nextAction())}</strong></div></div><div class="grid grid-4"><div class="metric"><div>▣</div><div class="value">${state.projects.length}</div><div class="label">Projets</div><div class="trend" data-app-route="projects">Voir les projets →</div></div><div class="metric"><div>💬</div><div class="value">${state.chatMessages.length}</div><div class="label">Messages chat</div><div class="trend" data-app-route="chat">Ouvrir le chat →</div></div><div class="metric"><div>●</div><div class="value">${state.notifications.filter(x=>x.unread).length}</div><div class="label">Notifications non lues</div><div class="trend" data-app-route="notifications">Consulter →</div></div><div class="metric"><div>◎</div><div class="value">${state.posts.length}</div><div class="label">Publications</div><div class="trend" data-app-route="community">Ouvrir le fil →</div></div></div>
+    <div class="card" style="margin-top:20px;background:var(--navy2);color:#fff">
+      <div class="row-between wrap">
+        <div>
+          <h3 style="margin:0 0 6px">Besoin d'aide ou un projet à soumettre ?</h3>
+          <p class="small muted" style="color:#b7bbca;margin:0">Demandez un service sur mesure ou proposez directement votre projet aux mentors AfriTech.</p>
+        </div>
+        <div class="row" style="gap:8px;margin-top:8px">
+          ${btn('🛠️ Au service','btn-ghost btn-sm','open-service-modal')}
+          ${btn('🚀 Proposer un projet','btn-primary btn-sm','open-propose-project-modal')}
+        </div>
+      </div>
+    </div>
+    ${state.role==='Gratuit'?card(`<div class="row-between wrap"><div><h3 style="margin:0">Commencez gratuitement</h3><p class="small muted">Complétez votre profil, rejoignez un événement et créez un premier projet privé.</p></div>${btn('⭐ Passer en Premium','btn-primary btn-sm','account')}</div>`,'gold'):`<div class="grid grid-2" style="margin-top:20px">${card(`<div class="row-between"><div><div class="small muted">Programme actif</div><h3>${state.role==='Premium'?'Premium':state.role==='Builder'?'Builder — Semaine 5 / 8':'Founder — Semaine 7 / 12'}</h3></div>${badge('Actif','success')}</div><div class="divider"></div><div class="small muted">Progression actuelle</div>${progress(state.role==='Premium'?55:state.role==='Builder'?62:71)}<div class="small muted" style="margin-top:8px">${state.role==='Premium'?'11 ressources consultées':state.role==='Builder'?'Jalon Prototype': 'Validation marché et lancement'}</div>`)}${card(`<div class="row-between"><div><div class="small muted">Projet prioritaire</div><h3>Kivu Market</h3></div>${badge('Prototype','gold')}</div><p class="small muted">${esc(state.projects[0].next)}</p>${btn('Ouvrir le projet','btn-soft btn-sm','project-detail:1')}`)}</div>`}<div class="grid grid-2" style="margin-top:20px">${card(`<h3 style="margin-top:0">Activité récente</h3><div class="timeline"><div class="timeline-item"><div class="time">Aujourd’hui</div><div class="text">Un commentaire a été ajouté au livrable « Rapport terrain ».</div></div><div class="timeline-item"><div class="time">Hier</div><div class="text">Votre présence à AfriTech Day a été confirmée.</div></div><div class="timeline-item"><div class="time">Il y a 2 jours</div><div class="text">Le jalon Prototype est passé à 62 %.</div></div></div>`)}${card(`<h3 style="margin-top:0">À venir</h3><div class="list-row"><div class="icon-box">◫</div><div><div class="title">Session de suivi</div><div class="sub">Jeudi, 10h00 · En ligne</div></div></div><div class="list-row"><div class="icon-box">▣</div><div><div class="title">Rapport de test</div><div class="sub">Échéance vendredi</div></div></div><div class="list-row"><div class="icon-box">◎</div><div><div class="title">Démo de cohorte</div><div class="sub">Samedi, 15h00</div></div></div>`)}</div>`);
+  }
+
+  function projects(){return shell(`${top('Mes projets','Créez, organisez, partagez et faites accompagner vos projets',btn('+ Créer un projet','btn-primary btn-sm','new-project'))}<div class="toolbar"><div class="filter-row">${badge('Tous','dark')}${badge('Mes projets','soft')}${badge('Collaborations','soft')}${badge('Archivés','soft')}</div><div class="search">⌕ <input placeholder="Rechercher un projet"></div></div><div class="project-grid">${state.projects.map(p=>`<div class="card project-card click" data-action="project-detail:${p.id}"><div class="cover"><div><span class="badge gold">${esc(p.cat)}</span><h3 style="margin:9px 0 0">${esc(p.name)}</h3></div></div><div class="row-between"><span class="small muted">${esc(p.stage)}</span>${badge(p.visibility,p.visibility==='Public'?'mint':p.visibility==='Privé'?'gray':'blue')}</div><p>${esc(p.summary)}</p>${progress(p.progress)}<div class="row-between" style="margin-top:9px"><span class="small muted">${p.progress}%</span><span class="strong small">Ouvrir →</span></div></div>`).join('')}</div>`)}
+  
+  function projectDetail(id){
+    const p=state.projects.find(x=>String(x.id)===String(id))||state.projects[0];
+    state.activeProject=p.id;
+    const tabs=['Vue générale','Roadmap','Tâches','Jalons','Livrables','Équipe','Documents','Commentaires','Confidentialité','Historique'];
+    const tab=state.projectTab;
+    let body='';
+    
+    if(tab==='Vue générale')
+      body=`<div class="project-layout"><div class="stack">${card(`<h3>Résumé</h3><p class="muted">${esc(p.summary)}</p><div class="grid grid-2"><div><div class="small muted">Public cible</div><strong>${esc(p.target)}</strong></div><div><div class="small muted">Prochaine action</div><strong>${esc(p.next)}</strong></div></div>`)}${card(`<h3>Étapes du projet</h3><div class="stage-flow">${['Idée','Validation','Cahier des charges','Prototype','MVP','Tests','Lancement','Croissance'].map((s,i)=>{const ci=['Idée','Validation','Cahier des charges','Prototype','MVP','Tests','Lancement','Croissance'].indexOf(p.stage);return `<div class="stage ${i<ci?'done':i===ci?'current':''}"><b>${i<ci?'✓':i+1}</b>${s}</div>`}).join('')}</div>`)}${card(`<h3>Objectifs actuels</h3><div class="feature-list"><span>Valider la compréhension du parcours vendeur</span><span>Obtenir au moins 10 retours terrain</span><span>Préparer une version démontrable</span></div>`)} </div><aside class="stack">${card(`<div class="small muted">Progression du jalon</div><div style="font-size:32px;font-weight:900;margin:8px 0">${p.progress}%</div>${progress(p.progress)}<div class="small muted" style="margin-top:8px">Étape actuelle : ${esc(p.stage)}</div>`)}${card(`<h3>Liens</h3><div class="list-row"><span>⌘</span><div><div class="title">GitHub</div><div class="sub">${esc(p.github)}</div></div></div><div class="list-row"><span>↗</span><div><div class="title">Démonstration</div><div class="sub">${esc(p.demo)}</div></div></div>`)}${card(`<h3>Accès</h3><div class="row-between"><span class="small">Visibilité actuelle</span>${badge(p.visibility,p.visibility==='Public'?'mint':'gray')}</div>${btn('Gérer les accès','btn-soft btn-block btn-sm','project-tab:Confidentialité','style="margin-top:12px"')}`)}</aside></div>`;
+    else if(tab==='Roadmap')
+      body=card(`<h3>Roadmap et passage entre étapes</h3><div class="stage-flow">${['Idée','Validation','Cahier des charges','Prototype','MVP','Tests','Lancement','Croissance'].map((s,i)=>`<div class="stage ${i<3?'done':i===3?'current':''}"><b>${i<3?'✓':i+1}</b>${s}</div>`).join('')}</div><div class="grid grid-2"><div class="notice">Pour passer à MVP : prototype testable, retours utilisateurs enregistrés et blocages critiques traités.</div><div class="notice" style="border-color:var(--mint);background:#effbf8;color:#195a4c">Chaque changement d’étape est historisé.</div></div>`);
+    else if(tab==='Tâches')
+      body=`<div class="row-between" style="margin-bottom:12px"><h3 style="margin:0">Tableau des tâches</h3>${btn('+ Nouvelle tâche','btn-primary btn-sm','new-task:'+p.id)}</div><div class="kanban">${['À faire','En cours','Terminé'].map(status=>`<div class="kanban-col"><h4>${status}</h4>${p.tasks.filter(t=>t.status===status).map(t=>`<div class="task"><div class="row-between"><h5>${esc(t.title)}</h5>${badge(t.priority,t.priority==='Haute'?'coral':'gray')}</div><p>Responsable : Divine · Échéance cette semaine</p><button class="btn btn-soft btn-sm" style="margin-top:9px" data-action="advance-task:${p.id}:${t.id}">Faire avancer →</button></div>`).join('')||'<div class="small muted">Aucune tâche</div>'}</div>`).join('')}</div>`;
+    else if(tab==='Jalons')
+      body=`<div class="grid grid-2">${[['Validation de l’idée',100,'Validé'],['Prototype testable',62,'En cours'],['MVP publié',15,'À venir'],['Premiers utilisateurs',0,'À venir']].map(m=>card(`<div class="row-between"><h3 style="margin:0">${m[0]}</h3>${badge(m[2],m[2]==='Validé'?'success':m[2]==='En cours'?'gold':'gray')}</div><div style="margin:14px 0">${progress(m[1])}</div><div class="small muted">${m[1]} % complété · preuves et livrables associés</div>`)).join('')}</div>`;
+    else if(tab==='Livrables')
+      body=`<div class="row-between" style="margin-bottom:12px"><h3 style="margin:0">Livrables du projet</h3>${btn('+ Déposer un livrable','btn-primary btn-sm','new-deliverable')}</div><div class="list">${p.deliverables.map(d=>`<div class="list-row"><div class="icon-box">▤</div><div class="grow"><div class="title">${esc(d.name)}</div><div class="sub">Fichier ou lien · dernière modification hier</div></div>${badge(d.status,d.status==='Validé'?'success':d.status==='À revoir'?'gold':'gray')}<button class="btn btn-soft btn-sm tiny" data-action="share-file:${esc(d.name)}" style="margin-left:8px">↗ Partager</button></div>`).join('')}</div>`;
+    else if(tab==='Équipe')
+      body=`<div class="row-between" style="margin-bottom:12px"><h3 style="margin:0">Membres du projet</h3>${btn('+ Inviter','btn-primary btn-sm','invite-member')}</div><div class="grid grid-3">${p.members.map((m,i)=>card(`<div class="avatar" style="margin-bottom:10px">${esc(m[0])}</div><h3 style="margin:0">${esc(m)}</h3><p class="small muted">${i===0?'Propriétaire · édition complète':'Collaborateur · commentaire et édition'}</p>${i?btn('Gérer l’accès','btn-soft btn-sm','manage-member'):badge('Propriétaire','dark')}`)).join('')}</div>`;
+    else if(tab==='Documents')
+      body=`<div class="row-between" style="margin-bottom:12px"><h3 style="margin:0">Documents et liens privés</h3>${btn('+ Ajouter','btn-primary btn-sm','add-document')}</div><div class="list"><div class="list-row"><div class="icon-box">PDF</div><div class="grow"><div class="title">Cahier_des_charges_v2.pdf</div><div class="sub">Lien privé signé · 2,1 Mo</div></div>${badge('Privé','gray')}<button class="btn btn-soft btn-sm tiny" data-action="share-file:Cahier_des_charges_v2.pdf" style="margin-left:8px">↗ Partager</button></div><div class="list-row"><div class="icon-box">IMG</div><div class="grow"><div class="title">Prototype_mobile.png</div><div class="sub">Visible par l’équipe</div></div>${badge('Équipe','blue')}<button class="btn btn-soft btn-sm tiny" data-action="share-file:Prototype_mobile.png" style="margin-left:8px">↗ Partager</button></div></div><div class="notice" style="margin-top:12px">Ne jamais déposer de mots de passe, clés API ou secrets.</div>`;
+    else if(tab==='Commentaires')
+      body=`<div class="stack">${card(`<div class="post-head"><div class="avatar">AM</div><div><strong>Aline — Accompagnatrice</strong><div class="small muted">Hier à 16h20</div></div></div><p>Le parcours est plus clair. Il faut maintenant tester la compréhension des libellés auprès de trois commerçants.</p>`)}${card(`<div class="post-head"><div class="avatar">DT</div><div><strong>Divine Tshisekedi</strong><div class="small muted">Aujourd’hui à 09h05</div></div></div><p>Le test est planifié pour jeudi. Je déposerai le rapport dans les livrables.</p>`)}<div class="field"><label>Nouveau commentaire</label><textarea class="textarea" id="comment-input" placeholder="Écrire un commentaire…"></textarea></div>${btn('Publier le commentaire','btn-primary','add-comment')}</div>`;
+    else if(tab==='Confidentialité')
+      body=`<div class="project-layout"><div>${card(`<h3>Niveau de visibilité</h3><div class="privacy-grid">${['Privé','AfriTech','Équipe','Cohorte','Public'].map(v=>`<div class="privacy-option ${p.visibility===v?'active':''}" data-action="set-visibility:${p.id}:${v}"><strong>${v}</strong><div class="small muted" style="margin-top:5px">${{Privé:'Créateur uniquement',AfriTech:'Equipe autorisée',Équipe:'Collaborateurs du projet',Cohorte:'Participants de la cohorte',Public:'Visiteurs et communauté'}[v]}</div></div>`).join('')}</div>`)}${card(`<h3>Visibilité par type d’information</h3>${['Description','Images','Documents','Liens','Tâches','Commentaires'].map((x,i)=>`<div class="list-row"><div class="grow"><div class="title">${x}</div><div class="sub">${i<2?'Visible selon le niveau principal':'Restreint par défaut'}</div></div><div class="switch ${i<2?'on':''}"></div></div>`).join('')}`,'table-card')}</div><aside>${card(`<h3>Historique des accès</h3><div class="timeline"><div class="timeline-item"><div class="time">Aujourd’hui</div><div class="text">Projet partagé avec Aline.</div></div><div class="timeline-item"><div class="time">Il y a 3 jours</div><div class="text">Accès retiré à un ancien collaborateur.</div></div></div>`)}</aside></div>`;
+    else 
+      body=card(`<h3>Historique du projet</h3><div class="timeline"><div class="timeline-item"><div class="time">Aujourd’hui, 09h05</div><div class="text">Commentaire ajouté au rapport terrain.</div></div><div class="timeline-item"><div class="time">Hier, 16h20</div><div class="text">Livrable « Prototype Figma » validé.</div></div><div class="timeline-item"><div class="time">24 juillet</div><div class="text">Étape du projet changée de Cahier des charges à Prototype.</div></div><div class="timeline-item"><div class="time">20 juillet</div><div class="text">Accès accordé à Emmanuel B.</div></div></div>`);
+      
+    return shell(`${top(p.name,`${p.cat} · ${p.visibility}`,badge(p.stage,'gold'))}<button class="back" data-app-route="projects">← Mes projets</button><div class="tabs">${tabs.map(t=>`<button class="tab ${tab===t?'active':''}" data-project-tab="${t}">${t}</button>`).join('')}</div>${body}`);
+  }
+
+  function community(){
+    const visible=state.posts.filter(p=>state.communitySpace==='Général'||p.space===state.communitySpace);
+    const myAvStyle = state.profile.avatarUrl ? `background-image:url('${esc(state.profile.avatarUrl)}');background-size:cover;background-position:center;color:transparent;` : '';
+    return shell(`${top('Communauté','Partager des progrès, poser des questions et trouver des collaborateurs',btn('+ Publier','btn-primary btn-sm','new-post'))}<div class="space-chips">${['Général','Premium','Builder','Founder','Likasi','Développement web'].map(s=>`<button class="space-chip ${state.communitySpace===s?'active':''}" data-community-space="${s}">${s}</button>`).join('')}</div><div class="grid grid-2" style="margin-top:14px;align-items:start"><div class="stack">${card(`<div class="post-composer"><div class="avatar" style="${myAvStyle}">DT</div><button class="btn btn-soft btn-block" data-action="new-post">Partagez une progression, une question ou une story photo 24h…</button></div>`)}${visible.map(p=>{
+      const pAvStyle = (p.author === state.profile.name && state.profile.avatarUrl) ? `background-image:url('${esc(state.profile.avatarUrl)}');background-size:cover;background-position:center;color:transparent;` : '';
+      return `<div class="card post"><div class="post-head"><div class="avatar" style="${pAvStyle}">${esc(p.author[0])}</div><div class="grow"><strong>${esc(p.author)}</strong><div class="small muted">${esc(p.role)} · ${esc(p.space)} ${p.visibility?`· <span class="badge gray tiny">${esc(p.visibility)}</span>`:''}</div></div>${p.photoExpires?`<span class="timer-badge">⏱ ${esc(p.photoExpires)}</span>`:''}</div><p>${esc(p.text)}</p>${p.photo?`<img src="${esc(p.photo)}" alt="Photo projet 24h" class="story-photo">`:''}<div class="post-actions"><button class="btn btn-soft btn-sm" data-action="like-post:${p.id}">♡ ${p.likes}</button><button class="btn btn-soft btn-sm" data-action="view-comments:${p.id}">◌ ${(p.commentList?p.commentList.length:(p.comments||0))} commentaires</button><button class="btn btn-soft btn-sm" data-action="share-post:${p.id}">↗ Partager ${p.shares?`(${p.shares})`:''}</button><button class="btn btn-soft btn-sm" data-action="report-post:${p.id}">⚑ Signaler</button></div></div>`;
+    }).join('')||'<div class="empty">Aucune publication dans cet espace.</div>'}</div><aside class="stack">${card(`<h3 style="margin-top:0">Espaces auxquels vous avez accès</h3><div class="feature-list"><span>Communauté générale</span><span>${state.role==='Gratuit'?'Découverte Premium verrouillée':'Espace Premium'}</span><span>${state.role==='Builder'?'Cohorte Builder 04':'Espace Builder selon inscription'}</span><span>${state.role==='Founder'?'Espace Founder':'Founder selon admission'}</span></div>`)}${card(`<h3 style="margin-top:0">Règles essentielles</h3><p class="small muted">Respecter les autres membres, protéger les informations privées et publier des contenus utiles. Tout membre peut signaler un contenu.</p>`)}</aside></div>`)}
+
+  function chat(){
+    const tab=state.chatTab||'vip';
+    const isPaid=['Premium','Builder','Founder'].includes(state.role);
+    const otherUsers=(state.users||[]).filter(u=>u.name!==state.profile.name);
+
+    let chatBody='';
+
+    if(tab==='vip' && !isPaid){
+      chatBody=`<div class="card" style="text-align:center;padding:48px 20px">
+        <div style="font-size:42px;margin-bottom:12px">🔒</div>
+        <h2>Chat VIP Premium Verrouillé</h2>
+        <p class="muted" style="max-width:500px;margin:10px auto 22px;line-height:1.6">
+          Le Chat VIP est réservé exclusivement aux membres Premium, Builder et Founder. Rejoignez les VIP pour échanger en direct avec les créateurs, mentors et fondateurs !
+        </p>
+        ${btn('⭐ Passer en Premium pour débloquer le Chat VIP →','btn-primary','account')}
+      </div>`;
+    } 
+    else if(tab==='admin-support'){
+      const supportMsgs = state.adminSupportChat || [];
+      chatBody=`
+        <div class="card chat-box">
+          <div class="row-between" style="padding:12px 16px;background:var(--soft);border-bottom:1px solid var(--line)">
+            <div class="strong">🛡️ Discussion directe avec l'Administration AfriTech</div>
+            ${badge('Support Officiel','mint')}
+          </div>
+          <div style="flex:1;overflow-y:auto;padding:16px" class="stack">
+            ${supportMsgs.map(m=>`
+              <div class="chat-msg ${m.sender==='user'?'mine':''}">
+                <div class="avatar" style="width:32px;height:32px;font-size:12px;flex:0 0 auto;${m.sender==='admin'?'background:var(--navy);color:#fff':''}">
+                  ${m.sender==='admin'?'🛡️':esc(m.userName[0])}
+                </div>
+                <div class="grow">
+                  <div class="row-between">
+                    <strong>${esc(m.userName)} ${m.sender==='admin'?'<small class="badge gold tiny">Admin</small>':''}</strong>
+                    <span class="tiny muted">${esc(m.time)}</span>
+                  </div>
+                  <div style="font-size:13.5px;margin-top:3px">${esc(m.text)}</div>
+                </div>
+              </div>
+            `).join('')||'<div class="empty">Posez votre question directement aux administrateurs.</div>'}
+          </div>
+          <div style="padding:14px;border-top:1px solid var(--line);background:#fff">
+            <div class="row" style="gap:8px">
+              <input class="input" id="support-input" placeholder="Posez une question à l'administration..." onkeydown="if(event.key==='Enter')document.getElementById('send-support-btn')?.click()">
+              <button class="btn btn-primary" id="send-support-btn" data-action="send-admin-support-msg">Envoyer</button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+    else if(tab==='private'){
+      const recipient = state.activePrivateRecipient || (otherUsers[0]?.name || 'Grace Mwamba');
+      const privMsgs = (state.privateMessages||[]).filter(m => 
+        (m.from===state.profile.name && m.to===recipient) || (m.from===recipient && m.to===state.profile.name)
+      );
+
+      chatBody=`
+        <div class="project-layout" style="grid-template-columns:220px 1fr;gap:14px">
+          <div class="card soft" style="padding:12px">
+            <h4 style="margin:0 0 10px">✉️ Destinataire</h4>
+            <div class="stack" style="gap:6px">
+              ${otherUsers.map(u=>`
+                <button class="btn btn-block btn-sm ${u.name===recipient?'btn-dark':'btn-soft'}" style="justify-content:flex-start" data-action="select-private-user:${esc(u.name)}">
+                  👤 ${esc(u.name)} <small class="muted">(${esc(u.status)})</small>
+                </button>
+              `).join('')}
+            </div>
+          </div>
+          <div class="card chat-box">
+            <div class="row-between" style="padding:12px 16px;background:var(--soft);border-bottom:1px solid var(--line)">
+              <div class="strong">💬 Conversation privée avec ${esc(recipient)}</div>
+              ${badge('Confidentiel','blue')}
+            </div>
+            <div style="flex:1;overflow-y:auto;padding:16px" class="stack">
+              ${privMsgs.map(m=>`
+                <div class="chat-msg ${m.from===state.profile.name?'mine':''}">
+                  <div class="avatar" style="width:32px;height:32px;font-size:12px;flex:0 0 auto">${esc(m.from[0])}</div>
+                  <div class="grow">
+                    <div class="row-between">
+                      <strong>${esc(m.from)}</strong>
+                      <span class="tiny muted">${esc(m.time)}</span>
+                    </div>
+                    <div style="font-size:13.5px;margin-top:3px">${esc(m.text)}</div>
+                  </div>
+                </div>
+              `).join('')||`<div class="empty">Aucun message privé échangé avec ${esc(recipient)}. Envoyez le premier message !</div>`}
+            </div>
+            <div style="padding:14px;border-top:1px solid var(--line);background:#fff">
+              <div class="row" style="gap:8px">
+                <input class="input" id="private-chat-input" placeholder="Écrire un message privé à ${esc(recipient)}..." onkeydown="if(event.key==='Enter')document.getElementById('send-private-btn')?.click()">
+                <button class="btn btn-primary" id="send-private-btn" data-action="send-private-msg:${esc(recipient)}">Envoyer</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+    else {
+      const msgs=(state.chatMessages||[]).filter(m=>(tab==='vip'?m.type==='vip':m.type==='free'));
+      const isFreeLimit=(!isPaid && tab==='free' && (state.freeChatCount>=5));
+      chatBody=`
+        <div class="card chat-box">
+          <div class="row-between" style="padding:12px 16px;background:var(--soft);border-bottom:1px solid var(--line)">
+            <div class="strong">${tab==='vip'?'💬 Chat VIP Premium':'💬 Chat Général Gratuit'}</div>
+            ${!isPaid && tab==='free'?badge(`${state.freeChatCount||0} / 5 msgs envoyés`,state.freeChatCount>=5?'coral':'gray'):badge(tab==='vip'?'Accès VIP Privilégié':'Membres AfriTech','mint')}
+          </div>
+          <div style="flex:1;overflow-y:auto;padding:16px" class="stack">
+            ${msgs.map(m=>{
+              const mAvStyle = (m.author === state.profile.name && state.profile.avatarUrl) ? `background-image:url('${esc(state.profile.avatarUrl)}');background-size:cover;background-position:center;color:transparent;` : '';
+              return `
+                <div class="chat-msg ${m.author===state.profile.name?'mine':''}">
+                  <div class="avatar" style="width:32px;height:32px;font-size:12px;flex:0 0 auto;${mAvStyle}">${esc(m.author[0])}</div>
+                  <div class="grow">
+                    <div class="row-between">
+                      <strong>${esc(m.author)} <small class="muted">(${esc(m.role)})</small></strong>
+                      <span class="tiny muted">${esc(m.time)}</span>
+                    </div>
+                    <div style="font-size:13.5px;margin-top:3px">${esc(m.text)}</div>
+                  </div>
+                </div>
+              `;
+            }).join('')||'<div class="empty">Aucun message dans ce chat. Soyez le premier à écrire !</div>'}
+          </div>
+          <div style="padding:14px;border-top:1px solid var(--line);background:#fff">
+            ${isFreeLimit?`
+              <div class="notice" style="border-color:var(--coral);background:#ffe0dc;color:#8c251b;margin:0;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap">
+                <span>⚠️ Limite de 5 messages atteinte pour le statut Gratuit. Passez à Premium pour échanger en illimité.</span>
+                <button class="btn btn-primary btn-sm" data-app-route="account">⭐ Passer en Premium</button>
+              </div>
+            `:`
+              <div class="row" style="gap:8px">
+                <input class="input" id="chat-input" placeholder="Écrivez votre message..." onkeydown="if(event.key==='Enter')document.getElementById('send-chat-btn')?.click()">
+                <button class="btn btn-primary" id="send-chat-btn" data-action="send-chat-msg">Envoyer</button>
+              </div>
+            `}
+          </div>
+        </div>
+      `;
+    }
+
+    return shell(`
+      ${top('Chat & Messagerie','Échangez en direct avec la communauté ou d\'autres membres',badge(state.role,isPaid?'gold':'gray'))}
+      <div class="tabs" style="margin-bottom:16px">
+        <button class="tab ${tab==='vip'?'active':''}" data-action="set-chat-tab:vip">🔒 Chat VIP</button>
+        <button class="tab ${tab==='free'?'active':''}" data-action="set-chat-tab:free">💬 Chat Général</button>
+        <button class="tab ${tab==='admin-support'?'active':''}" data-action="set-chat-tab:admin-support">🛡️ Support Admin</button>
+        <button class="tab ${tab==='private'?'active':''}" data-action="set-chat-tab:private">✉️ Chat Privé</button>
+      </div>
+      ${chatBody}
+    `);
+  }
+
+  function notes(){
+    const isPaid=['Premium','Builder','Founder'].includes(state.role);
+    if(!isPaid){
+      return shell(`
+        ${top('Bloc-notes privé','Carnet d\'idées et notes stratégiques confidentielles')}
+        <div class="card" style="text-align:center;padding:50px 20px">
+          <div style="font-size:48px;margin-bottom:12px">📝</div>
+          <h2>Bloc-notes privé réservé aux membres Premium</h2>
+          <p class="muted" style="max-width:520px;margin:10px auto 22px;line-height:1.6">
+            Conservez vos idées de projets, réflexions, listes de tâches et brouillons confidentiels dans votre carnet d'idées personnel sécurisé.
+          </p>
+          ${btn('⭐ Débloquer le Bloc-notes avec Premium →','btn-primary','account')}
+        </div>
+      `);
+    }
+
+    const userNotes=state.notes||[];
+    return shell(`
+      ${top('Bloc-notes privé','Carnet d\'idées et réflexions confidentielles',btn('+ Nouvelle note','btn-primary btn-sm','new-note'))}
+      <div class="notes-grid">
+        ${userNotes.map(n=>`
+          <div class="card stack">
+            <div class="row-between">
+              <h3 style="margin:0">${esc(n.title)}</h3>
+              <span class="tiny muted">${esc(n.date)}</span>
+            </div>
+            <p class="muted" style="font-size:13px;line-height:1.55;margin:0;white-space:pre-wrap">${esc(n.content)}</p>
+            <div class="row-between" style="margin-top:10px">
+              <button class="btn btn-soft btn-sm" data-action="edit-note:${n.id}">✏️ Modifier</button>
+              <button class="btn btn-danger btn-sm" data-action="delete-note:${n.id}">Supprimer</button>
+            </div>
+          </div>
+        `).join('')||'<div class="empty" style="grid-column:1/-1">Votre carnet d\'idées est vide. Cliquez sur "+ Nouvelle note" pour consigner vos projets.</div>'}
+      </div>
+    `);
+  }
+
+  function resources(){
+    const rs=[['Pitch deck : problème / solution','Modèle','Gratuit','▤'],['Checklist de validation d’idée','Checklist','Premium','✓'],['Replay — Tests utilisateurs','Vidéo','Builder','▶'],['Guide de lancement commercial','Guide','Founder','▤'],['GitHub pour débuter','Guide','Gratuit','⌘'],['Sécurité d’un MVP','PDF','Premium','🛡']];
+    return shell(`${top('Ressources','Guides, modèles, replays et fichiers adaptés au parcours',btn('⌕ Rechercher','btn-soft btn-sm','search-resources'))}<div class="toolbar"><div class="filter-row">${badge('Toutes','dark')}${badge('Guides','soft')}${badge('Modèles','soft')}${badge('Vidéos','soft')}${badge('Fichiers','soft')}</div><div class="search">⌕ <input placeholder="Rechercher une ressource"></div></div><div class="resource-grid">${rs.map(r=>{const locked=(r[2]==='Premium'&&state.role==='Gratuit')||(r[2]==='Builder'&&!['Builder','Founder'].includes(state.role))||(r[2]==='Founder'&&state.role!=='Founder');return `<div class="card resource-card click ${locked?'locked':''}" data-action="${locked?'locked-resource':'open-resource'}"><div class="thumb">${r[3]}</div><div class="row-between" style="margin-top:12px"><span class="small muted">${r[1]}</span>${badge(r[2],r[2]==='Gratuit'?'gray':r[2]==='Premium'?'mint':r[2]==='Builder'?'gold':'coral')}</div><h3>${r[0]}</h3>${locked?'<div class="small muted">🔒 Accès verrouillé</div>':`<div class="row-between" style="margin-top:6px"><span class="small strong">Ouvrir →</span><button class="btn btn-soft btn-sm tiny" data-action="share-file:${esc(r[0])}">↗ Partager</button></div>`}</div>`}).join('')}</div>`);
+  }
+
+  function eventsMember(){return shell(`${top('Mes événements','Inscriptions, billets, présences et ressources post-événement',btn('Voir tous les événements','btn-soft btn-sm','browse-events'))}<div class="event-grid"><div class="card"><div class="row-between"><div><span class="badge mint">Inscrit</span><h2>AfriTech Day 2026</h2><p class="small muted">14 novembre · Likasi · Présentiel</p></div><span style="font-size:30px">◫</span></div><div class="ticket" style="margin-top:14px"><div><div class="eyebrow" style="color:var(--gold)">Billet personnel</div><h3>Divine Tshisekedi</h3><p class="small" style="color:#b7bbca">ID : AFD-2026-001284</p><div class="feature-list"><span>Inscription confirmée</span><span>QR code unique</span><span>Présence non encore enregistrée</span></div></div><div class="qr" id="qr"></div></div></div><div class="stack">${card(`<h3 style="margin-top:0">Informations pratiques</h3><div class="list-row"><span>📍</span><div><div class="title">Centre-ville, Likasi</div><div class="sub">Adresse complète envoyée par notification</div></div></div><div class="list-row"><span>🕒</span><div><div class="title">Accueil dès 08h30</div><div class="sub">Présentez le QR code à l’entrée</div></div></div>`)}${card(`<h3 style="margin-top:0">Après l’événement</h3><p class="small muted">Les ressources, photos autorisées, questionnaire de satisfaction et propositions de parcours apparaîtront ici.</p>`)}</div></div><div class="page-title" style="margin-top:28px"><h2>Autres événements</h2></div><div class="grid grid-3">${[['Atelier GitHub','22 août','En ligne'],['Session Builder','28 août','Présentiel'],['Présentation de projets','05 septembre','Hybride']].map(e=>card(`<span class="badge gray">${e[2]}</span><h3>${e[0]}</h3><p class="small muted">${e[1]} · Places disponibles</p>${btn('Voir les détails','btn-soft btn-sm','generic-event')}`,'click')).join('')}</div>`)}
+  function accompaniment(){const locked=!['Builder','Founder'].includes(state.role);if(locked)return shell(`${top('Accompagnement','Objectifs, sessions, livrables et retours')}<div class="card" style="text-align:center;padding:54px"><div style="font-size:38px">◇</div><h2>Accompagnement réservé à Builder et Founder</h2><p class="muted">Votre profil et vos projets restent accessibles. Rejoignez un programme pour obtenir un suivi structuré.</p>${btn('Découvrir les programmes','btn-primary','account')}</div>`);return shell(`${top('Accompagnement',state.role==='Builder'?'Builder — Cohorte 04':'Founder — Parcours individuel',badge('Aline M. · Responsable','mint'))}<div class="grid grid-4"><div class="metric"><div class="value">4</div><div class="label">Objectifs actifs</div></div><div class="metric"><div class="value">3</div><div class="label">Tâches ouvertes</div></div><div class="metric"><div class="value">1</div><div class="label">Livrable à revoir</div></div><div class="metric"><div class="value">62%</div><div class="label">Progression du jalon</div></div></div><div class="grid grid-2" style="margin-top:20px"><div class="stack">${card(`<div class="row-between"><h3 style="margin:0">Objectif prioritaire</h3>${badge('En cours','gold')}</div><p>Valider le prototype auprès de 10 commerçants et documenter les résultats.</p>${progress(62)}<div class="small muted" style="margin-top:7px">Échéance : vendredi</div>`)}${card(`<h3>Prochaine session</h3><div class="session-card"><div class="session-date"><span class="small">JEU</span><strong>30</strong><span class="small">10h00</span></div><div><strong>Revue des tests utilisateurs</strong><div class="small muted">En ligne · 45 minutes · Aline M.</div></div>${btn('Voir la session','btn-soft btn-sm','view-session')}</div>`)}${card(`<h3>Livrables</h3><div class="list-row"><div class="icon-box">▤</div><div class="grow"><div class="title">Rapport de test terrain</div><div class="sub">À revoir · commentaire reçu</div></div>${badge('À revoir','gold')}</div><div class="list-row"><div class="icon-box">▤</div><div class="grow"><div class="title">Prototype Figma</div><div class="sub">Validé</div></div>${badge('Validé','success')}</div>`)}</div><aside class="stack">${card(`<h3 style="margin-top:0">Blocages</h3><div class="notice" style="border-color:var(--coral);background:#fff1ef;color:#6d2b24">Deux utilisateurs n’ont pas compris le bouton « publier ». Une correction d’interface est recommandée.</div>`)}${card(`<h3 style="margin-top:0">Dernier compte rendu</h3><p class="small muted">Décision : simplifier les libellés, refaire trois tests et préparer une démonstration mobile.</p><div class="small strong">Prochaine action : mettre à jour le prototype</div>`)}</aside></div>`)}
+  function notifications(){return shell(`${top('Notifications','Retrouvez les actions importantes et communications de la plateforme',btn('Tout marquer comme lu','btn-soft btn-sm','read-all'))}<div class="stack">${state.notifications.map(n=>`<div class="notification ${n.unread?'unread':''}" data-action="read-notification:${n.id}"><div class="icon-box">${n.type==='Projet'?'▣':n.type==='Événement'?'◫':'＄'}</div><div class="grow"><strong>${esc(n.title)}</strong><div class="small muted" style="margin-top:4px">${esc(n.text)}</div></div>${n.unread?badge('Nouveau','gold'):badge('Lu','gray')}</div>`).join('')}</div>`)}
+  function ai(){return shell(`${top('AfriTech AI','Module réservé et integrated séparément')}<div class="card dark" style="padding:34px"><div style="font-size:42px;color:var(--gold)">✦</div><h1>AfriTech AI arrive dans une phase ultérieure</h1><p style="color:#b7bbca;max-width:720px;line-height:1.7">La V1 prépare seulement la navigation, les contrôles d’accès, les états indisponible, verrouillé, maintenance et erreur, ainsi qu’un contrat d’intégration indépendant.</p><div class="grid grid-3" style="margin-top:20px"><div class="card" style="background:rgba(255,255,255,.07);border-color:rgba(255,255,255,.1)"><strong>Indépendant</strong><p class="small" style="color:#b7bbca">La plateforme fonctionne sans dépendre de l’IA.</p></div><div class="card" style="background:rgba(255,255,255,.07);border-color:rgba(255,255,255,.1)"><strong>Contrôlé</strong><p class="small" style="color:#b7bbca">Les accès dépendent du statut du membre.</p></div><div class="card" style="background:rgba(255,255,255,.07);border-color:rgba(255,255,255,.1)"><strong>Confidentiel</strong><p class="small" style="color:#b7bbca">Prompts, modèles, quotas et routage ne sont pas dans cette démo.</p></div></div></div>`)}
+  
+  function profile(){
+    const avStyle = state.profile.avatarUrl ? `background-image:url('${esc(state.profile.avatarUrl)}');background-size:cover;background-position:center;color:transparent;` : '';
+    return shell(`${top('Profil & portfolio','Présentez vos compétences et les projets que vous rendez publics',btn('Modifier le profil & photo','btn-primary btn-sm','edit-profile'))}<div class="project-layout"><div class="stack">${card(`<div class="row"><div class="avatar" style="width:70px;height:70px;font-size:22px;cursor:pointer;${avStyle}" data-action="edit-profile" title="Cliquer pour changer la photo">DT</div><div><h2 style="margin:0">${esc(state.profile.name)}</h2><div class="muted">${esc(state.profile.city)}, ${esc(state.profile.country)}</div><div style="margin-top:8px">${state.profile.skills.map(s=>badge(s,'soft')).join(' ')}</div></div></div><div class="divider"></div><p class="muted">Builder produit intéressée par la création de logiciels utiles aux petites entreprises.</p><div class="grid grid-2"><div><div class="small muted">Disponibilité</div><strong>${esc(state.profile.availability)}</strong></div><div><div class="small muted">Profil complété</div><strong>${state.profile.completion}%</strong></div></div>`)}${card(`<h3>Portfolio public</h3><p class="small muted">Lien partageable : afritech.example/talent/divine</p><div class="grid grid-2">${state.projects.filter(p=>p.visibility==='Public').map(p=>`<div class="card soft"><strong>${esc(p.name)}</strong><div class="small muted">${esc(p.stage)} · ${esc(p.cat)}</div></div>`).join('')||'<div class="empty">Aucun projet public.</div>'}</div>`)}</div><aside class="stack">${card(`<h3 style="margin-top:0">Photo de profil</h3><p class="small muted">Votre photo s'affiche sur votre profil, vos publications et vos messages.</p>${btn('Changer la photo','btn-soft btn-block btn-sm','edit-profile')}`)}${card(`<h3 style="margin-top:0">Liens</h3><div class="list-row"><span>⌘</span><div><div class="title">GitHub</div><div class="sub">github.com/divine-demo</div></div></div><div class="list-row"><span>in</span><div><div class="title">LinkedIn</div><div class="sub">Profil professionnel</div></div></div>`)}${card(`<h3 style="margin-top:0">Confidentialité</h3><div class="feature-list"><span>E-mail non public</span><span>Téléphone non public</span><span>Projets affichés seulement après autorisation</span></div>`)}</aside></div>`)
+  }
+
+  function account(){const plans=[['Open','Gratuit','Profil, communauté et projets'],['Premium','15 USD / mois','Ressources et espaces réservés'],['Builder','120 USD / cohorte','Programme de 8 semaines'],['Founder','Sur candidature','Accompagnement de 12 semaines']];return shell(`${top('Compte & paiements','Offre, renouvellement, reçus, factures et sécurité')}<div class="grid grid-2"><div class="card"><div class="row-between"><div><div class="small muted">Offre actuelle</div><h2>${esc(state.role)}</h2></div>${badge(state.role==='Gratuit'?'Sans abonnement':'Actif',state.role==='Gratuit'?'gray':'success')}</div>${state.role!=='Gratuit'?`<p class="small muted">Renouvellement ${state.role==='Premium'?'automatique':'non automatique'} · prochaine échéance le 12 août 2026</p><div class="row wrap">${btn('Gérer le renouvellement','btn-soft btn-sm','manage-renewal')}${btn('Annuler le prochain renouvellement','btn-danger btn-sm','cancel-renewal')}</div>`:'<p class="small muted">Aucune méthode de paiement enregistrée.</p>'}</div>${card(`<h3 style="margin-top:0">Sécurité du compte</h3><div class="list-row"><div class="grow"><div class="title">Mot de passe</div><div class="sub">Modifié il y a 21 jours</div></div>${btn('Modifier','btn-soft btn-sm','change-password')}</div><div class="list-row"><div class="grow"><div class="title">Sessions actives</div><div class="sub">2 appareils</div></div>${btn('Gérer','btn-soft btn-sm','manage-sessions')}</div>`)}</div><div class="page-title" style="margin-top:28px"><h2>Offres disponibles</h2></div><div class="grid grid-4">${plans.map((p,i)=>`<div class="card pay-card ${p[0]==='Builder'?'featured':''}"><h3>${p[0]}</h3><div class="strong">${p[1]}</div><p class="small muted">${p[2]}</p>${btn(state.role===p[0]?'Offre actuelle':p[0]==='Founder'?'Candidater':'Choisir','btn-dark btn-sm',state.role===p[0]?'':`choose-plan:${p[0]}`,state.role===p[0]?'disabled':'')}</div>`).join('')}</div><div class="grid grid-2" style="margin-top:28px">${card(`<h3 style="margin-top:0">Paiements et reçus</h3><div class="receipt"><div><strong>Premium — juillet 2026</strong><div class="small muted">PAY-2026-774 · Réussi</div></div><div><strong>15 USD</strong><div class="small" data-action="download-receipt">Télécharger</div></div></div><div class="receipt" style="margin-top:8px"><div><strong>AfriTech Day</strong><div class="small muted">Événement gratuit</div></div>${badge('Confirmé','success')}</div>`)}${card(`<h3 style="margin-top:0">Facturation</h3><p class="small muted">Le reçu est automatique. Une facture complète est générée uniquement sur demande avec informations personnelles ou professionnelles.</p>${btn('Demander une facture','btn-soft btn-sm','request-invoice')}`)}</div>`)}
+  function help(){return shell(`${top('Aide, sécurité et données','Support, confidentialité, export et suppression')}<div class="grid grid-2">${card(`<h3 style="margin-top:0">Centre d’aide</h3><div class="list-row click" data-action="help-topic"><div class="icon-box">?</div><div><div class="title">Comprendre les projets privés</div><div class="sub">Partage, collaborateurs et visibilité</div></div></div><div class="list-row click" data-action="help-topic"><div class="icon-box">＄</div><div><div class="title">Paiements et remboursements</div><div class="sub">Règles selon l’offre</div></div></div><div class="list-row click" data-action="help-topic"><div class="icon-box">◇</div><div><div class="title">Obtenir un accompagnement</div><div class="sub">Builder et Founder</div></div></div>`)}${card(`<h3 style="margin-top:0">Mes données</h3><div class="feature-list"><span>Consentements enregistrés avec date et version</span><span>Export du profil et des données autorisées</span><span>Demande de suppression avec conservation légale des paiements</span></div><div class="row wrap">${btn('Exporter mes données','btn-soft btn-sm','export-data')}${btn('Demander la suppression','btn-danger btn-sm','delete-account')}</div>`)}</div>`)}
+
+  function renderRoute(){if(state.space==='public'){if(state.route==='about')return about();if(state.route==='event')return eventPage();if(state.route==='programs')return programsPage();if(state.route.startsWith('public-project:'))return publicProjects();if(state.route.startsWith('public-project:'))return publicProjectDetail(state.route.split(':')[1]);if(state.route==='pricing')return pricing();if(state.route==='faq')return faq();if(state.route==='contact')return contact();if(state.route==='legal')return legal();if(state.route==='signup')return signup(false);if(state.route==='signup-event')return signup(true);return landing()}if(state.space==='member'){if(state.route==='projects')return projects();if(state.route.startsWith('project-detail'))return projectDetail(state.route.split(':')[1]||state.activeProject);if(state.route==='community')return community();if(state.route==='chat')return chat();if(state.route==='notes')return notes();if(state.route==='resources')return resources();if(state.route==='events-member')return eventsMember();if(state.route==='accompaniment')return accompaniment();if(state.route==='notifications')return notifications();if(state.route==='ai')return ai();if(state.route==='profile')return profile();if(state.route==='account')return account();if(state.route==='help')return help();return dashboard()}return landing()}
+  function render(){document.getElementById('app').innerHTML=demoBar()+renderRoute();setTimeout(drawQr,0)}
+  function drawQr(){const q=document.getElementById('qr');if(!q)return;let h='';for(let i=0;i<121;i++){const x=i%11,y=Math.floor(i/11);const finder=((x<3&&y<3)||(x>7&&y<3)||(x<3&&y>7));const on=finder?((x+y)%2===0||x===1||y===1):((i*13+i*i*7)%11<5);h+=`<i class="${on?'on':''}"></i>`}q.innerHTML=h}
+  function mobileMenu(){const nav=memberNav;openModal(`<div class="modal-head"><h2 style="margin:0">Navigation</h2><button class="close" data-action="close-modal">×</button></div>${nav.map(n=>`<button class="btn btn-soft btn-block" style="margin:5px 0" data-app-route="${n[0]}">${n[1]} ${n[2]}</button>`).join('')}`)}
+
+  document.addEventListener('click',e=>{
+    const sp=e.target.closest('[data-space]');if(sp){
+      state.space=sp.dataset.space;
+      state.route=state.space==='public'?'landing':'member-dashboard';
+      save();render();return
+    }
+    const role=e.target.closest('[data-role]');if(role){state.role=role.dataset.role;save();render();return}
+    const go=e.target.closest('[data-go]');if(go){route(go.dataset.go,'public');return}
+    const ar=e.target.closest('[data-app-route]');if(ar){state.route=ar.dataset.appRoute;save();render();closeModal();return}
+    const pt=e.target.closest('[data-project-tab]');if(pt){state.projectTab=pt.dataset.projectTab;save();render();return}
+    const cs=e.target.closest('[data-community-space]');if(cs){state.communitySpace=cs.dataset.communitySpace;save();render();return}
+    const act=e.target.closest('[data-action]');if(!act)return;const a=act.dataset.action;
+    
+    if(a==='close-modal'){closeModal();return}
+    if(a==='reset-demo'){if(confirm('Réinitialiser toutes les données fictives de la démonstration ?')){state=clone(DEFAULT);save();render();toast('Démonstration réinitialisée')}return}
+    if(a==='mobile-menu'){openModal(`<div class="modal-head"><h2 style="margin:0">Navigation publique</h2><button class="close" data-action="close-modal">×</button></div>${[['landing','Accueil'],['about','À propos'],['event','AfriTech Day'],['programs','Programmes'],['public-projects','Projets publics'],['pricing','Tarifs'],['faq','FAQ'],['contact','Contact']].map(n=>`<button class="btn btn-soft btn-block" style="margin:5px 0" data-go="${n[0]}">${n[1]}</button>`).join('')}`);return}
+    if(a==='mobile-app-menu'){mobileMenu();return}
+    if(['event','programs','public-projects'].includes(a)){route(a,'public');return}
+    if(a==='login'||a==='signup'){state.onboardingStep=0;route('signup','public');return}
+    if(a==='signup-event'){state.onboardingStep=0;route('signup-event','public');return}
+    if(a==='onboarding-next'){state.onboardingStep=Math.min(2,state.onboardingStep+1);save();render();return}
+    if(a==='onboarding-back'){state.onboardingStep=Math.max(0,state.onboardingStep-1);save();render();return}
+    if(a==='finish-signup'||a==='finish-event-signup'){state.space='member';state.route=a==='finish-event-signup'?'events-member':'member-dashboard';state.onboardingStep=0;save();render();toast('Compte de démonstration créé','Bienvenue dans AfriTech Hub.');return}
+    if(a.startsWith('open-public-project:')){route('public-project:'+a.split(':')[1],'public');return}
+    if(a.startsWith('choose-public-plan:')){
+      const plan = a.split(':')[1];
+      if(plan === 'Premium' || plan === 'Builder' || plan === 'Founder'){
+        openModal(`
+          <div class="modal-head">
+            <h2 style="margin:0">💳 Paiement Mobile Money — Offre ${esc(plan)}</h2>
+            <button class="close" data-action="close-modal">×</button>
+          </div>
+          <p class="small muted" style="margin-bottom:14px">Effectuez votre transfert Mobile Money vers l'un des numéros officiels AfriTech Hub ci-dessous :</p>
+          
+          <div class="card soft stack" style="padding:14px;margin-bottom:16px;border-left:4px solid var(--gold)">
+            <div class="row-between">
+              <span>🔴 <strong>Airtel Money :</strong></span>
+              <strong style="font-size:15px;color:var(--navy)">0989845895</strong>
+            </div>
+            <div class="row-between">
+              <span>🟢 <strong>M-Pesa (Vodacom) :</strong></span>
+              <strong style="font-size:15px;color:var(--navy)">0821258381</strong>
+            </div>
+          </div>
+
+          <div class="field">
+            <label>Votre Numéro de téléphone de paiement</label>
+            <input class="input" id="user-pay-phone" placeholder="Ex: 0989845895 ou 0821258381">
+          </div>
+          <div class="field">
+            <label>N° / ID de transaction reçu par SMS</label>
+            <input class="input" id="user-pay-txid" placeholder="Ex: TXN-88492011 ou Ref SMS">
+          </div>
+
+          <div style="margin-top:16px">
+            ${btn('💾 Envoyer la confirmation de paiement', 'btn-primary btn-block', `submit-user-payment:${plan}`)}
+          </div>
+        `);
+        return;
+      }
+      state.onboardingStep=0;route('signup','public');return;
+    }
+    if(a==='new-project'){openModal(`<div class="modal-head"><h2 style="margin:0">Créer un projet privé</h2><button class="close" data-action="close-modal">×</button></div><div class="field"><label>Nom du projet</label><input class="input" id="new-project-name" placeholder="Nom"></div><div class="field"><label>Catégorie</label><select class="select" id="new-project-cat"><option>SaaS</option><option>Fintech</option><option>Agritech</option><option>Éducation</option></select></div><div class="field"><label>Problème résolu</label><textarea class="textarea" id="new-project-summary"></textarea></div>${btn('Créer le projet','btn-primary btn-block','confirm-project')}`);return}
+    if(a==='confirm-project'){const n=document.getElementById('new-project-name')?.value.trim();if(!n){toast('Nom requis','Saisissez un nom de projet.','warning');return}state.projects.unshift({id:Date.now(),name:n,cat:document.getElementById('new-project-cat').value,stage:'Idée',progress:5,visibility:'Privé',summary:document.getElementById('new-project-summary').value.trim()||'Nouveau projet AfriTech.',target:'À définir',next:'Clarifier le problème',github:'—',demo:'—',members:[state.profile.name],tasks:[],deliverables:[]});save();closeModal();state.route='projects';render();toast('Projet créé','Le projet est privé par défaut.');return}
+    if(a.startsWith('project-detail:')){state.projectTab='Vue générale';state.route=a;save();render();return}
+    if(a.startsWith('project-tab:')){state.projectTab=a.split(':')[1];save();render();return}
+    if(a.startsWith('advance-task:')){const [,pid,tid]=a.split(':');const p=state.projects.find(x=>String(x.id)===pid);const t=p?.tasks.find(x=>String(x.id)===tid);if(t){t.status=t.status==='À faire'?'En cours':t.status==='En cours'?'Terminé':'Terminé';save();render();toast('Tâche mise à jour')}return}
+    if(a.startsWith('set-visibility:')){const parts=a.split(':');const p=state.projects.find(x=>String(x.id)===parts[1]);if(p){p.visibility=parts[2];save();render();toast('Visibilité modifiée',`Le projet est maintenant : ${parts[2]}.`)}return}
+    if(a==='new-task'){toast('Nouvelle tâche','Le formulaire complet serait relié au backend.');return}
+
+    if(a==='send-admin-support-msg'){
+      const txt = document.getElementById('support-input')?.value.trim();
+      if(!txt){ toast('Message vide','Saisissez un message.','warning'); return; }
+      if(!state.adminSupportChat) state.adminSupportChat = [];
+      state.adminSupportChat.push({
+        id: Date.now(),
+        sender: 'user',
+        userName: state.profile.name,
+        userEmail: 'divine@example.test',
+        text: txt,
+        time: new Date().toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'}) + ' (Aujourd’hui)'
+      });
+      save(); render(); toast('Message envoyé', 'L\'administrateur recevra votre message.'); return;
+    }
+
+    if(a.startsWith('select-private-user:')){
+      state.activePrivateRecipient = a.split(':')[1];
+      save(); render(); return;
+    }
+
+    if(a.startsWith('send-private-msg:')){
+      const recipient = a.split(':')[1];
+      const txt = document.getElementById('private-chat-input')?.value.trim();
+      if(!txt){ toast('Message vide','Saisissez votre message privé.','warning'); return; }
+      if(!state.privateMessages) state.privateMessages = [];
+      state.privateMessages.push({
+        id: Date.now(),
+        from: state.profile.name,
+        to: recipient,
+        text: txt,
+        time: new Date().toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'})
+      });
+      save(); render(); toast('Message privé envoyé', `Transmis à ${recipient}.`); return;
+    }
+
+    if(a==='open-service-modal'){
+      openModal(`
+        <div class="modal-head"><h2 style="margin:0">🛠️ Demander / Proposer un Service</h2><button class="close" data-action="close-modal">×</button></div>
+        <p class="muted small">Transmettez votre besoin de service ou votre offre directement à l'équipe AfriTech Hub.</p>
+        <div class="field"><label>Titre de la demande ou proposition</label><input class="input" id="service-title" placeholder="Ex: Audit de sécurité API, Mentorat React, Design UI"></div>
+        <div class="field"><label>Domaine / Catégorie</label><select class="select" id="service-cat"><option>Développement Web / Mobile</option><option>Design & Produit</option><option>Fintech / Paiement</option><option>Marketing & Croissance</option><option>Conseil & Mentorat</option><option>Autre</option></select></div>
+        <div class="field"><label>Description détaillée de votre besoin</label><textarea class="textarea" id="service-desc" placeholder="Explicitez ce dont vous avez besoin ou le service que vous souhaitez proposer..."></textarea></div>
+        ${btn('Envoyer la demande','btn-primary btn-block','submit-service-request')}
+      `);
+      return;
+    }
+
+    if(a==='submit-service-request'){
+      const title = document.getElementById('service-title')?.value.trim();
+      const desc = document.getElementById('service-desc')?.value.trim();
+      if(!title || !desc){ toast('Champs requis','Veuillez remplir le titre et la description.','warning'); return; }
+      
+      if(!state.serviceRequests) state.serviceRequests = [];
+      state.serviceRequests.unshift({
+        id: Date.now(),
+        author: state.profile.name,
+        email: 'divine@example.test',
+        title: title,
+        category: document.getElementById('service-cat')?.value || 'Général',
+        description: desc,
+        status: 'Nouveau',
+        date: new Date().toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'}) + ' (Aujourd’hui)'
+      });
+      save();
+      closeModal();
+      render();
+      toast('Demande envoyée !', 'Transmise avec succès à l’équipe.');
+      return;
+    }
+
+    if(a==='open-propose-project-modal'){
+      openModal(`
+        <div class="modal-head"><h2 style="margin:0">🚀 Proposer un Projet</h2><button class="close" data-action="close-modal">×</button></div>
+        <p class="muted small">Soumettez votre projet pour évaluation par l'équipe AfriTech (Cohorte, Mentorat, Accompagnement).</p>
+        <div class="field"><label>Nom du projet</label><input class="input" id="prop-project-name" placeholder="Ex: Kivu Solar Pay, AgriTrace RDC"></div>
+        <div class="field"><label>Domaine</label><select class="select" id="prop-project-cat"><option>SaaS / Logiciel</option><option>Fintech / Micro-finance</option><option>Agritech</option><option>CleanTech / Énergie</option><option>Santé / Éducation</option></select></div>
+        <div class="field"><label>Description du projet & objectifs</label><textarea class="textarea" id="prop-project-desc" placeholder="Présentez le problème résolu, la cible et vos réalisations actuelles..."></textarea></div>
+        <div class="field"><label>Accompagnement / Aide recherchée</label><input class="input" id="prop-project-help" placeholder="Ex: Recherche de cofondateur, accompagnement Builder/Founder"></div>
+        ${btn('Soumettre le projet','btn-primary btn-block','submit-project-proposal')}
+      `);
+      return;
+    }
+
+    if(a==='submit-project-proposal'){
+      const name = document.getElementById('prop-project-name')?.value.trim();
+      const desc = document.getElementById('prop-project-desc')?.value.trim();
+      if(!name || !desc){ toast('Champs requis','Veuillez spécifier le nom du projet et la description.','warning'); return; }
+
+      if(!state.proposedProjects) state.proposedProjects = [];
+      state.proposedProjects.unshift({
+        id: Date.now(),
+        author: state.profile.name,
+        email: 'divine@example.test',
+        name: name,
+        category: document.getElementById('prop-project-cat')?.value || 'Général',
+        description: desc,
+        helpNeeded: document.getElementById('prop-project-help')?.value.trim() || 'Accompagnement général',
+        status: 'Nouveau',
+        date: new Date().toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'}) + ' (Aujourd’hui)'
+      });
+      save();
+      closeModal();
+      render();
+      toast('Projet proposé !', 'Reçu et enregistré.');
+      return;
+    }
+
+    if(a==='edit-profile'){
+      openModal(`
+        <div class="modal-head"><h2 style="margin:0">Modifier le profil & Photo</h2><button class="close" data-action="close-modal">×</button></div>
+        <div class="field" style="text-align:center;margin-bottom:16px">
+          <label style="display:block;margin-bottom:8px">Photo de profil</label>
+          <div class="avatar" id="avatar-modal-preview" style="width:84px;height:80px;font-size:26px;margin:0 auto;${state.profile.avatarUrl ? `background-image:url('${esc(state.profile.avatarUrl)}');background-size:cover;background-position:center;color:transparent;` : ''}">DT</div>
+        </div>
+        <div class="field">
+          <label>Choisir une nouvelle photo (Galerie / Album / Caméra)</label>
+          <input type="file" id="profile-photo-file" accept="image/*" class="input" style="padding:6px;font-size:12px" onchange="
+            const file = this.files[0];
+            if(file){
+              const reader = new FileReader();
+              reader.onload = function(e){
+                window._tempProfilePhotoData = e.target.result;
+                const prev = document.getElementById('avatar-modal-preview');
+                if(prev){
+                  prev.style.backgroundImage = 'url(' + e.target.result + ')';
+                  prev.style.backgroundSize = 'cover';
+                  prev.style.backgroundPosition = 'center';
+                  prev.style.color = 'transparent';
+                }
+              };
+              reader.readAsDataURL(file);
+            }
+          ">
+        </div>
+        <div class="field"><label>Nom complet</label><input class="input" id="edit-profile-name" value="${esc(state.profile.name)}"></div>
+        <div class="field"><label>Ville</label><input class="input" id="edit-profile-city" value="${esc(state.profile.city)}"></div>
+        <div class="field"><label>Disponibilité</label><input class="input" id="edit-profile-avail" value="${esc(state.profile.availability)}"></div>
+        ${btn('Enregistrer le profil','btn-primary btn-block','confirm-edit-profile')}
+      `);
+      return;
+    }
+
+    if(a==='confirm-edit-profile'){
+      const name = document.getElementById('edit-profile-name')?.value.trim();
+      const city = document.getElementById('edit-profile-city')?.value.trim();
+      const avail = document.getElementById('edit-profile-avail')?.value.trim();
+      if(name) state.profile.name = name;
+      if(city) state.profile.city = city;
+      if(avail) state.profile.availability = avail;
+      if(window._tempProfilePhotoData){
+        state.profile.avatarUrl = window._tempProfilePhotoData;
+        delete window._tempProfilePhotoData;
+      }
+      save();
+      closeModal();
+      render();
+      toast('Profil mis à jour', 'Votre photo de profil et vos informations ont été enregistrées.');
+      return;
+    }
+
+    if(a==='new-post'){
+      const isPaid=['Premium','Builder','Founder'].includes(state.role);
+      openModal(`
+        <div class="modal-head"><h2 style="margin:0">Nouvelle publication</h2><button class="close" data-action="close-modal">×</button></div>
+        <div class="field"><label>Espace</label><select class="select" id="post-space"><option>Général</option><option>Premium</option><option>Builder</option><option>Founder</option></select></div>
+        <div class="field"><label>Choix de visibilité</label>
+          ${isPaid?`
+            <select class="select" id="post-visibility"><option value="Communauté uniquement">Communauté uniquement</option><option value="Publique (Visible par tous)">Publique (Visible par tous sur le site)</option></select>
+          `:`
+            <select class="select" id="post-visibility" disabled><option value="Communauté uniquement">Communauté uniquement</option></select>
+            <div class="tiny muted" style="margin-top:2px">🔒 L'option "Publique" est réservée aux membres Premium</div>
+          `}
+        </div>
+        <div class="field"><label>Message</label><textarea class="textarea" id="post-text" placeholder="Partagez une progression, une question ou un besoin…"></textarea></div>
+        ${isPaid?`
+          <div style="border:1px dashed var(--line);border-radius:12px;padding:12px;background:#fbfaf7;margin-top:8px">
+            <label style="display:flex;align-items:center;gap:8px;font-weight:800;cursor:pointer">
+              <input type="checkbox" id="post-photo-check" onchange="document.getElementById('photo-upload-box').classList.toggle('hidden',!this.checked)">
+              📸 Joindre une photo de projet (Story 24h)
+            </label>
+            <div id="photo-upload-box" class="hidden" style="margin-top:10px">
+              <label class="small muted" style="display:block;margin-bottom:6px">Choisir une photo dans votre album ou appareil photo :</label>
+              <input type="file" id="post-photo-file" accept="image/*" class="input" style="padding:6px;font-size:12px" onchange="
+                const file = this.files[0];
+                if(file){
+                  const reader = new FileReader();
+                  reader.onload = function(e){
+                    window._tempPhotoData = e.target.result;
+                    const prev = document.getElementById('photo-preview-img');
+                    if(prev){ prev.src = e.target.result; prev.classList.remove('hidden'); }
+                  };
+                  reader.readAsDataURL(file);
+                }
+              ">
+              <div style="margin-top:8px">
+                <img id="photo-preview-img" class="hidden story-photo" style="max-height:160px" alt="Aperçu photo">
+              </div>
+              <div class="tiny muted" style="margin-top:4px">La photo s'effacera automatiquement du fil après 24h.</div>
+            </div>
+          </div>
+        `:`
+          <div class="notice" style="margin-top:8px">🔒 <strong>Photo 24h (Story) :</strong> Option réservée aux membres Premium/Builder/Founder.</div>
+        `}
+        <div style="margin-top:14px">${btn('Publier','btn-primary btn-block','confirm-post')}</div>
+      `);
+      return;
+    }
+
+    if(a==='confirm-post'){
+      const t=document.getElementById('post-text')?.value.trim();
+      if(!t){toast('Message vide','Écrivez un message avant de publier.','warning');return}
+      const vis=document.getElementById('post-visibility')?.value||'Communauté uniquement';
+      const hasPhoto=document.getElementById('post-photo-check')?.checked;
+      
+      let photoUrl = null;
+      if(hasPhoto){
+        if(window._tempPhotoData){
+          photoUrl = window._tempPhotoData;
+          delete window._tempPhotoData;
+        } else {
+          photoUrl = 'https://images.unsplash.com/photo-1531403009284-440f080d1e12?auto=format&fit=crop&w=600&q=80';
+        }
+      }
+
+      state.posts.unshift({
+        id:Date.now(),
+        author:state.profile.name,
+        role:state.role,
+        space:document.getElementById('post-space').value,
+        text:t,
+        likes:0,
+        comments:0,
+        commentList:[],
+        visibility:vis,
+        photo:photoUrl,
+        photoExpires:photoUrl?'Expire dans 23h 59m':null,
+        shares:0
+      });
+      save();closeModal();render();toast('Publication ajoutée');return;
+    }
+
+    if(a.startsWith('view-comments:')){
+      const pid = a.split(':')[1];
+      const p = state.posts.find(x=>String(x.id)===pid);
+      if(!p) return;
+      if(!p.commentList) p.commentList = [];
+      
+      openModal(`
+        <div class="modal-head">
+          <h2 style="margin:0">Commentaires (${p.commentList.length})</h2>
+          <button class="close" data-action="close-modal">×</button>
+        </div>
+        <div class="card soft" style="margin-bottom:14px">
+          <strong>${esc(p.author)}</strong>
+          <p class="small muted" style="margin:4px 0">${esc(p.text)}</p>
+        </div>
+        <div class="stack" style="max-height:300px;overflow-y:auto;margin-bottom:14px">
+          ${p.commentList.map(c => `
+            <div class="card" style="padding:12px">
+              <div class="row-between">
+                <strong>${esc(c.author)} <small class="muted">(${esc(c.role||'Membre')})</small></strong>
+                <span class="tiny muted">${esc(c.time||'Récemment')}</span>
+              </div>
+              <p style="font-size:13px;margin:6px 0">${esc(c.text)}</p>
+              ${(c.replies||[]).map(r => `
+                <div style="margin-left:18px;padding-left:10px;border-left:2px solid var(--gold);margin-top:8px">
+                  <strong>${esc(r.author)} <small class="muted">(${esc(r.role||'Auteur')})</small></strong>
+                  <p style="font-size:12.5px;margin:2px 0">${esc(r.text)}</p>
+                  <span class="tiny muted">${esc(r.time||'Récemment')}</span>
+                </div>
+              `).join('')}
+
+              <div style="margin-top:8px" class="row-between">
+                <button class="btn btn-soft btn-sm tiny" data-action="toggle-reply-form:${p.id}:${c.id}">💬 Répondre</button>
+                <button class="btn btn-soft btn-sm tiny" data-action="share-comment:${p.id}:${c.id}">↗ Partager</button>
+              </div>
+              <div id="reply-form-${c.id}" class="hidden" style="margin-top:8px">
+                <div class="row" style="gap:6px">
+                  <input class="input" id="reply-input-${c.id}" placeholder="Répondre à ${esc(c.author)}..." style="padding:6px 10px;font-size:12px">
+                  <button class="btn btn-primary btn-sm" data-action="send-reply:${p.id}:${c.id}">Envoyer</button>
+                </div>
+              </div>
+            </div>
+          `).join('')||'<div class="empty">Aucun commentaire pour l’instant. Soyez le premier !</div>'}
+        </div>
+        <div class="field">
+          <label>Ajouter un commentaire</label>
+          <div class="row" style="gap:8px">
+            <input class="input" id="new-comment-input-${p.id}" placeholder="Écrire un commentaire..." onkeydown="if(event.key==='Enter')document.getElementById('send-comment-btn-${p.id}')?.click()">
+            <button class="btn btn-primary" id="send-comment-btn-${p.id}" data-action="add-post-comment:${p.id}">Publier</button>
+          </div>
+        </div>
+      `);
+      return;
+    }
+
+    if(a.startsWith('toggle-reply-form:')){
+      const [,pid,cid] = a.split(':');
+      const el = document.getElementById(`reply-form-${cid}`);
+      if(el) el.classList.toggle('hidden');
+      return;
+    }
+
+    if(a.startsWith('send-reply:')){
+      const [,pid,cid] = a.split(':');
+      const p = state.posts.find(x=>String(x.id)===pid);
+      if(!p) return;
+      const c = (p.commentList||[]).find(x=>String(x.id)===cid);
+      if(!c) return;
+      const input = document.getElementById(`reply-input-${cid}`);
+      const txt = input?.value.trim();
+      if(!txt){ toast('Réponse vide','Écrivez un message avant d’envoyer.','warning'); return; }
+      
+      if(!c.replies) c.replies = [];
+      c.replies.push({
+        id: Date.now(),
+        author: state.profile.name,
+        role: state.role,
+        text: txt,
+        time: 'À l’instant'
+      });
+      save();
+      toast('Réponse publiée', `Votre réponse à ${c.author} a été ajoutée.`);
+      document.querySelector(`[data-action="view-comments:${pid}"]`)?.click();
+      return;
+    }
+
+    if(a.startsWith('add-post-comment:')){
+      const pid = a.split(':')[1];
+      const p = state.posts.find(x=>String(x.id)===pid);
+      if(!p) return;
+      const input = document.getElementById(`new-comment-input-${pid}`);
+      const txt = input?.value.trim();
+      if(!txt){ toast('Commentaire vide','Écrivez un commentaire.','warning'); return; }
+      
+      if(!p.commentList) p.commentList = [];
+      p.commentList.push({
+        id: Date.now(),
+        author: state.profile.name,
+        role: state.role,
+        text: txt,
+        time: 'À l’instant',
+        replies: []
+      });
+      p.comments = p.commentList.length;
+      save();
+      toast('Commentaire ajouté');
+      document.querySelector(`[data-action="view-comments:${pid}"]`)?.click();
+      return;
+    }
+
+    if(a.startsWith('share-comment:')){
+      const [,pid,cid] = a.split(':');
+      const p = state.posts.find(x=>String(x.id)===pid);
+      const c = p?.commentList?.find(x=>String(x.id)===cid);
+      if(c){
+        const shareText = `Commentaire de ${c.author} sur AfriTech Hub : "${c.text}"`;
+        if(navigator.share){
+          navigator.share({ title: 'Commentaire AfriTech Hub', text: shareText, url: window.location.href }).catch(()=>{});
+        } else {
+          openModal(`
+            <div class="modal-head"><h2 style="margin:0">Partager le commentaire</h2><button class="close" data-action="close-modal">×</button></div>
+            <p class="muted">Partager le commentaire de <strong>${esc(c.author)}</strong> vers d'autres applications :</p>
+            <div class="card soft" style="margin-bottom:12px"><em>"${esc(c.text)}"</em></div>
+            <div class="grid grid-2">
+              <button class="btn btn-soft btn-block" data-action="copy-text:${encodeURIComponent(shareText)}">📋 Copier le texte</button>
+              <button class="btn btn-mint btn-block" data-action="share-wa:${encodeURIComponent(shareText)}">💬 WhatsApp</button>
+              <button class="btn btn-dark btn-block" data-action="share-tg:${encodeURIComponent(shareText)}">✈️ Telegram</button>
+              <button class="btn btn-outline btn-block" data-action="share-ln:${encodeURIComponent(shareText)}">💼 LinkedIn</button>
+            </div>
+          `);
+        }
+      }
+      return;
+    }
+
+    if(a.startsWith('share-file:')){
+      const fileName = a.split(':').slice(1).join(':');
+      const shareText = `Document partagé depuis AfriTech Hub : ${fileName}`;
+      if(navigator.share){
+        navigator.share({ title: fileName, text: shareText, url: window.location.href }).catch(()=>{});
+      } else {
+        openModal(`
+          <div class="modal-head"><h2 style="margin:0">Partager le fichier</h2><button class="close" data-action="close-modal">×</button></div>
+          <p class="muted">Partager le fichier <strong>${esc(fileName)}</strong> avec d'autres applications et plateformes :</p>
+          <div class="grid grid-2" style="margin-top:12px">
+            <button class="btn btn-soft btn-block" data-action="copy-text:${encodeURIComponent(shareText)}">📋 Copier le lien</button>
+            <button class="btn btn-mint btn-block" data-action="share-wa:${encodeURIComponent(shareText)}">💬 WhatsApp</button>
+            <button class="btn btn-dark btn-block" data-action="share-tg:${encodeURIComponent(shareText)}">✈️ Telegram</button>
+            <button class="btn btn-outline btn-block" data-action="share-ln:${encodeURIComponent(shareText)}">💼 LinkedIn</button>
+          </div>
+        `);
+      }
+      return;
+    }
+
+    if(a.startsWith('copy-text:')){
+      const txt = decodeURIComponent(a.split(':').slice(1).join(':'));
+      if(navigator.clipboard){
+        navigator.clipboard.writeText(txt);
+      }
+      toast('Copié !', 'Texte ou lien copié dans le presse-papier.');
+      closeModal();
+      return;
+    }
+
+    if(a.startsWith('share-wa:')){
+      const txt = decodeURIComponent(a.split(':').slice(1).join(':'));
+      window.open(`https://api.whatsapp.com/send?text=${encodeURIComponent(txt)}`, '_blank');
+      toast('WhatsApp', 'Ouverture de l’application WhatsApp...');
+      closeModal();
+      return;
+    }
+
+    if(a.startsWith('share-tg:')){
+      const txt = decodeURIComponent(a.split(':').slice(1).join(':'));
+      window.open(`https://t.me/share/url?url=${encodeURIComponent(window.location.href)}&text=${encodeURIComponent(txt)}`, '_blank');
+      toast('Telegram', 'Ouverture de l’application Telegram...');
+      closeModal();
+      return;
+    }
+
+    if(a.startsWith('share-ln:')){
+      window.open(`https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(window.location.href)}`, '_blank');
+      toast('LinkedIn', 'Ouverture de LinkedIn...');
+      closeModal();
+      return;
+    }
+
+    if(a.startsWith('share-post:')){
+      const pid = a.split(':')[1];
+      const p = state.posts.find(x=>String(x.id)===pid);
+      if(p){
+        p.shares = (p.shares||0) + 1;
+        save();
+        render();
+        const shareText = `Publication de ${p.author} sur AfriTech Hub : "${p.text}"`;
+        if(navigator.share){
+          navigator.share({ title: 'Publication AfriTech Hub', text: shareText, url: window.location.href }).catch(()=>{});
+        } else {
+          openModal(`
+            <div class="modal-head"><h2 style="margin:0">Partager la publication</h2><button class="close" data-action="close-modal">×</button></div>
+            <p class="muted">Partagez la publication de <strong>${esc(p.author)}</strong> avec votre réseau ou sur d'autres plateformes :</p>
+            <div class="field"><label>Lien direct de la publication</label><input class="input" value="https://afritech.hub/post/${p.id}" readonly></div>
+            <div class="grid grid-2" style="margin-top:12px">
+              <button class="btn btn-soft btn-block" data-action="copy-text:${encodeURIComponent(shareText)}">📋 Copier le lien</button>
+              <button class="btn btn-mint btn-block" data-action="share-wa:${encodeURIComponent(shareText)}">💬 WhatsApp</button>
+              <button class="btn btn-dark btn-block" data-action="share-tg:${encodeURIComponent(shareText)}">✈️ Telegram</button>
+              <button class="btn btn-outline btn-block" data-action="share-ln:${encodeURIComponent(shareText)}">💼 LinkedIn</button>
+            </div>
+          `);
+        }
+      }
+      return;
+    }
+
+    if(a.startsWith('choose-plan:') || a.startsWith('choose-public-plan:')){
+      const plan = a.split(':')[1];
+      if(plan === 'Premium' || plan === 'Builder' || plan === 'Founder'){
+        openModal(`
+          <div class="modal-head">
+            <h2 style="margin:0">💳 Paiement Mobile Money — Offre ${esc(plan)}</h2>
+            <button class="close" data-action="close-modal">×</button>
+          </div>
+          <p class="small muted" style="margin-bottom:14px">Effectuez votre transfert Mobile Money vers l'un des numéros officiels AfriTech Hub ci-dessous :</p>
+          
+          <div class="card soft stack" style="padding:14px;margin-bottom:16px;border-left:4px solid var(--gold)">
+            <div class="row-between">
+              <span>🔴 <strong>Airtel Money :</strong></span>
+              <strong style="font-size:15px;color:var(--navy)">0989845895</strong>
+            </div>
+            <div class="row-between">
+              <span>🟢 <strong>M-Pesa (Vodacom) :</strong></span>
+              <strong style="font-size:15px;color:var(--navy)">0821258381</strong>
+            </div>
+          </div>
+
+          <div class="field">
+            <label>Votre Numéro de téléphone de paiement</label>
+            <input class="input" id="user-pay-phone" placeholder="Ex: 0989845895 ou 0821258381">
+          </div>
+          <div class="field">
+            <label>N° / ID de transaction reçu par SMS</label>
+            <input class="input" id="user-pay-txid" placeholder="Ex: TXN-88492011 ou Ref SMS">
+          </div>
+
+          <div style="margin-top:16px">
+            ${btn('💾 Envoyer la confirmation de paiement', 'btn-primary btn-block', `submit-user-payment:${plan}`)}
+          </div>
+        `);
+        return;
+      }
+      state.onboardingStep=0;route('signup','public');return;
+    }
+
+    if(a.startsWith('submit-user-payment:')){
+      const plan = a.split(':')[1];
+      const phone = document.getElementById('user-pay-phone')?.value.trim();
+      const txid = document.getElementById('user-pay-txid')?.value.trim();
+
+      if(!phone || !txid){
+        toast('Champs requis', 'Veuillez saisir votre numéro et l\'ID de transaction.', 'warning');
+        return;
+      }
+
+      const now = new Date();
+      const currentDate = `${now.toLocaleDateString('fr-FR')} à ${now.toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'})}`;
+
+      if(!state.serviceRequests) state.serviceRequests = [];
+      state.serviceRequests.unshift({
+        id: Date.now(),
+        author: state.profile ? state.profile.name : 'Utilisateur',
+        email: 'divine@example.test',
+        title: `Paiement ${plan} (Mobile Money)`,
+        category: 'Paiement',
+        description: `Paiement pour l'offre ${plan}. N° Tel: ${phone} | ID Transaction: ${txid}`,
+        status: 'Nouveau',
+        date: currentDate
+      });
+
+      save();
+      closeModal();
+      render();
+      toast('Paiement soumis avec succès !', `N°: ${phone} | ID: ${txid}. Votre demande a été transmise pour validation.`);
+      return;
+    }
+
+    if(a.startsWith('set-chat-tab:')){ state.chatTab = a.split(':')[1]; save(); render(); return; }
+    if(a==='send-chat-msg'){
+      const input = document.getElementById('chat-input');
+      const txt = input?.value.trim();
+      if(!txt){ toast('Message vide','Veuillez écrire un message.','warning'); return; }
+      const tab = state.chatTab || 'vip';
+      const isPaid = ['Premium','Builder','Founder'].includes(state.role);
+      if(!isPaid && tab==='free' && (state.freeChatCount||0)>=5){
+        toast('Limite atteinte','Passez à Premium pour envoyer des messages illimités.','warning');
+        return;
+      }
+      if(!state.chatMessages) state.chatMessages=[];
+      state.chatMessages.push({
+        id: Date.now(),
+        author: state.profile.name,
+        role: state.role,
+        type: tab,
+        text: txt,
+        time: new Date().toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'})
+      });
+      if(!isPaid && tab==='free') state.freeChatCount = (state.freeChatCount||0)+1;
+      save(); render(); toast('Message envoyé'); return;
+    }
+
+    if(a==='new-note'){
+      openModal(`
+        <div class="modal-head"><h2 style="margin:0">Nouvelle note / Idée</h2><button class="close" data-action="close-modal">×</button></div>
+        <div class="field"><label>Titre de l'idée</label><input class="input" id="note-title" placeholder="Ex: Fonctionnalité paiement hors-ligne"></div>
+        <div class="field"><label>Contenu / Détails</label><textarea class="textarea" id="note-content" placeholder="Consignez vos idées confidentielles ici..."></textarea></div>
+        ${btn('Enregistrer dans le bloc-notes','btn-primary btn-block','confirm-note')}
+      `);
+      return;
+    }
+
+    if(a==='confirm-note'){
+      const title = document.getElementById('note-title')?.value.trim();
+      const content = document.getElementById('note-content')?.value.trim();
+      if(!title || !content){ toast('Champs requis','Veuillez remplir le titre et le contenu.','warning'); return; }
+      if(!state.notes) state.notes=[];
+      state.notes.unshift({
+        id: Date.now(),
+        title: title,
+        content: content,
+        date: 'Aujourd’hui'
+      });
+      save(); closeModal(); render(); toast('Note enregistrée','Ajoutée à votre carnet d\'idées.'); return;
+    }
+
+    if(a.startsWith('delete-note:')){
+      const id = a.split(':')[1];
+      state.notes = (state.notes||[]).filter(n => String(n.id) !== String(id));
+      save(); render(); toast('Note supprimée'); return;
+    }
+
+    if(a.startsWith('edit-note:')){
+      const id = a.split(':')[1];
+      const n = (state.notes||[]).find(x => String(x.id) === String(id));
+      if(n){
+        openModal(`
+          <div class="modal-head"><h2 style="margin:0">Modifier la note</h2><button class="close" data-action="close-modal">×</button></div>
+          <div class="field"><label>Titre</label><input class="input" id="edit-note-title" value="${esc(n.title)}"></div>
+          <div class="field"><label>Contenu</label><textarea class="textarea" id="edit-note-content">${esc(n.content)}</textarea></div>
+          ${btn('Sauvegarder','btn-primary btn-block',`save-note:${n.id}`)}
+        `);
+      }
+      return;
+    }
+
+    if(a.startsWith('save-note:')){
+      const id = a.split(':')[1];
+      const n = (state.notes||[]).find(x => String(x.id) === String(id));
+      if(n){
+        n.title = document.getElementById('edit-note-title')?.value.trim() || n.title;
+        n.content = document.getElementById('edit-note-content')?.value.trim() || n.content;
+        save(); closeModal(); render(); toast('Note mise à jour');
+      }
+      return;
+    }
+
+    if(a.startsWith('like-post:')){const p=state.posts.find(x=>String(x.id)===a.split(':')[1]);if(p){p.likes++;save();render()}return}
+    if(a.startsWith('report-post:')){toast('Signalement envoyé','Un administrateur autorisé pourra le traiter.');return}
+    if(a==='read-all'){state.notifications.forEach(n=>n.unread=false);save();render();toast('Notifications lues');return}
+    if(a.startsWith('read-notification:')){const n=state.notifications.find(x=>String(x.id)===a.split(':')[1]);if(n)n.unread=false;save();render();return}
+    if(a==='send-contact'){toast('Message non envoyé','La démo fonctionne hors ligne et ne transmet aucune donnée.','warning');return}
+    if(a==='locked-resource'){toast('Accès verrouillé','Cette ressource exige une offre supérieure.','warning');return}
+    if(a==='open-resource'){toast('Ressource ouverte','Contenu fictif pour la démonstration.');return}
+    if(a==='delete-account'){openModal(`<div class="modal-head"><h2 style="margin:0">Demande de suppression</h2><button class="close" data-action="close-modal">×</button></div><p class="muted">Dans la vraie plateforme, cette action exige une confirmation renforcée et respecte les obligations de conservation financière.</p>${btn('Fermer','btn-soft btn-block','close-modal')}`);return}
+    toast('Action démonstrative','Cette interaction sera reliée au backend dans la version de production.');
+  });
+
+  document.addEventListener('click',e=>{if(e.target.classList.contains('modal-backdrop'))closeModal()});
+  render();
+})();
+</script>
+</body>
+</html>
 
