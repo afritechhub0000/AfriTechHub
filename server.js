@@ -1,36 +1,81 @@
 const express = require('express');
 const cors = require('cors');
 const path = require('path');
-const { createClient } = require('@supabase/supabase-js');
+const mongoose = require('mongoose');
+const jwt = require('jsonwebtoken');
+const bcrypt = require('bcryptjs');
 require('dotenv').config();
 
 const app = express();
 const PORT = process.env.PORT || 5000;
+const MONGO_URI = process.env.MONGO_URI;
+const JWT_SECRET = process.env.JWT_SECRET || 'afritech_secret_key_default';
 
-
-const SUPABASE_URL = process.env.SUPABASE_URL;
-const SUPABASE_SERVICE_ROLE_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY;
-const SUPABASE_ANON_KEY = process.env.SUPABASE_ANON_KEY;
-
-if (!SUPABASE_URL || !SUPABASE_SERVICE_ROLE_KEY) {
-  console.error('❌ Erreur : SUPABASE_URL ou SUPABASE_SERVICE_ROLE_KEY manquant dans le fichier .env');
+// ==========================================
+// 1. CONNEXION À MONGO DB
+// ==========================================
+if (!MONGO_URI) {
+  console.error('❌ Erreur : MONGO_URI manquant dans le fichier .env');
   process.exit(1);
 }
 
+mongoose.connect(MONGO_URI)
+  .then(() => console.log('🍃 Connecté avec succès à MongoDB Atlas !'))
+  .catch((err) => {
+    console.error('❌ Erreur de connexion MongoDB :', err.message);
+    process.exit(1);
+  });
 
-const supabaseAdmin = createClient(SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, {
-  auth: { autoRefreshToken: false, persistSession: false }
-});
+// ==========================================
+// 2. SCHÉMAS & MODÈLES MONGOOSE
+// ==========================================
 
-const supabasePublic = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+// Schéma Utilisateur
+const userSchema = new mongoose.Schema({
+  name: { type: String, required: true },
+  email: { type: String, required: true, unique: true, lowercase: true, trim: true },
+  password: { type: String, required: true },
+  city: { type: String, default: 'Lubumbashi' },
+  role: { type: String, enum: ['Gratuit', 'Premium', 'Builder', 'Founder', 'Admin'], default: 'Gratuit' },
+  status: { type: String, enum: ['Actif', 'Bloqué'], default: 'Actif' }
+}, { timestamps: true });
 
+const User = mongoose.model('User', userSchema);
+
+// Schéma Transaction
+const transactionSchema = new mongoose.Schema({
+  customId: { type: String, required: true, unique: true },
+  transNum: { type: String, required: true },
+  phone: { type: String, required: true },
+  dateEnvoi: { type: String },
+  userId: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true },
+  userName: { type: String },
+  offer: { type: String, default: 'Premium' },
+  amount: { type: String, default: '15 USD' },
+  channel: { type: String, default: 'Mobile Money' },
+  status: { type: String, enum: ['En attente', 'Validé', 'Échoué'], default: 'En attente' }
+}, { timestamps: true });
+
+const Transaction = mongoose.model('Transaction', transactionSchema);
+
+// Schéma Notification / Publication
+const notificationSchema = new mongoose.Schema({
+  title: { type: String, required: true },
+  message: { type: String, required: true },
+  targetSpace: { type: String, default: 'Général' }
+}, { timestamps: true });
+
+const Notification = mongoose.model('Notification', notificationSchema);
+
+
+// ==========================================
+// 3. MIDDLEWARES & EXPRESS CONFIG
+// ==========================================
 app.use(cors());
 app.use(express.json());
-
-
 app.use(express.static(path.join(__dirname, 'public')));
 
-
+// Middleware Authentification JWT
 const authenticateUser = async (req, res, next) => {
   const authHeader = req.headers['authorization'];
   const token = authHeader && authHeader.split(' ')[1];
@@ -39,255 +84,273 @@ const authenticateUser = async (req, res, next) => {
     return res.status(401).json({ message: 'Accès refusé. Token de session manquant.' });
   }
 
-  const { data: { user }, error } = await supabaseAdmin.auth.getUser(token);
+  try {
+    const decoded = jwt.verify(token, JWT_SECRET);
+    const user = await User.findById(decoded.userId).select('-password');
 
-  if (error || !user) {
-    return res.status(401).json({ message: 'Session invalide ou expirée.' });
+    if (!user) {
+      return res.status(401).json({ message: 'Session invalide ou utilisateur introuvable.' });
+    }
+
+    if (user.status === 'Bloqué') {
+      return res.status(403).json({ message: 'Votre compte a été suspendu par un administrateur.' });
+    }
+
+    req.user = user;
+    next();
+  } catch (error) {
+    return res.status(401).json({ message: 'Token invalide ou expiré.' });
   }
-
-  req.user = user;
-  next();
 };
- ---
-const requireAdmin = async (req, res, next) => {
-  const { data: profile, error } = await supabaseAdmin
-    .from('profiles')
-    .select('role')
-    .eq('id', req.user.id)
-    .single();
 
-  if (error || !profile || profile.role !== 'Admin') {
+// Middleware Admin
+const requireAdmin = (req, res, next) => {
+  if (!req.user || req.user.role !== 'Admin') {
     return res.status(403).json({ message: 'Accès réservé aux administrateurs.' });
   }
-
   next();
 };
 
 
+// ==========================================
+// 4. ROUTES D'AUTHENTIFICATION
+// ==========================================
+
+// Inscription
 app.post('/api/auth/register', async (req, res) => {
-  const { name, email, password, city } = req.body;
+  try {
+    const { name, email, password, city, role } = req.body;
 
-  if (!email || !password || !name) {
-    return res.status(400).json({ message: 'Nom, e-mail et mot de passe requis.' });
-  }
-
-  // 
-  const { data, error } = await supabasePublic.auth.signUp({ email, password });
-
-  if (error) {
-    return res.status(400).json({ message: error.message });
-  }
-
-  if (data.user) {
-    
-    const { error: profileError } = await supabaseAdmin
-      .from('profiles')
-      .insert([{
-        id: data.user.id,
-        name: name,
-        email: email,
-        city: city || 'Lubumbashi',
-        role: 'Gratuit',
-        status: 'Actif'
-      }]);
-
-    if (profileError) {
-      console.error('Erreur création profil:', profileError);
+    if (!email || !password || !name) {
+      return res.status(400).json({ message: 'Nom, e-mail et mot de passe requis.' });
     }
-  }
 
-  res.status(201).json({
-    message: 'Compte créé avec succès !',
-    session: data.session,
-    user: data.user
-  });
+    const existingUser = await User.findOne({ email: email.toLowerCase() });
+    if (existingUser) {
+      return res.status(400).json({ message: 'Un compte existe déjà avec cet e-mail.' });
+    }
+
+    // Hachage du mot de passe
+    const hashedPassword = await bcrypt.hash(password, 10);
+
+    const newUser = new User({
+      name,
+      email,
+      password: hashedPassword,
+      city: city || 'Lubumbashi',
+      role: role || 'Gratuit'
+    });
+
+    await newUser.save();
+
+    // Générer le token JWT
+    const token = jwt.sign({ userId: newUser._id }, JWT_SECRET, { expiresIn: '7d' });
+
+    res.status(201).json({
+      message: 'Compte créé avec succès !',
+      access_token: token,
+      user: {
+        id: newUser._id,
+        name: newUser.name,
+        email: newUser.email,
+        role: newUser.role
+      }
+    });
+  } catch (error) {
+    console.error('Erreur Inscription:', error);
+    res.status(500).json({ message: 'Erreur serveur lors de l\'inscription.' });
+  }
 });
 
-
+// Connexion
 app.post('/api/auth/login', async (req, res) => {
-  const { email, password } = req.body;
+  try {
+    const { email, password } = req.body;
 
-  if (!email || !password) {
-    return res.status(400).json({ message: 'E-mail et mot de passe requis.' });
-  }
-
-  const { data, error } = await supabasePublic.auth.signInWithPassword({ email, password });
-
-  if (error) {
-    return res.status(400).json({ message: 'Identifiants incorrects.' });
-  }
-
-  // Récupérer le profil utilisateur
-  const { data: profile } = await supabaseAdmin
-    .from('profiles')
-    .select('*')
-    .eq('id', data.user.id)
-    .single();
-
-  if (profile && profile.status === 'Bloqué') {
-    return res.status(403).json({ message: 'Votre compte a été suspendu par un administrateur.' });
-  }
-
-  res.json({
-    message: 'Connexion réussie',
-    access_token: data.session.access_token,
-    user: {
-      id: data.user.id,
-      email: data.user.email,
-      name: profile ? profile.name : data.user.email,
-      role: profile ? profile.role : 'Gratuit'
+    if (!email || !password) {
+      return res.status(400).json({ message: 'E-mail et mot de passe requis.' });
     }
-  });
+
+    const user = await User.findOne({ email: email.toLowerCase() });
+    if (!user) {
+      return res.status(400).json({ message: 'Identifiants incorrects.' });
+    }
+
+    const isMatch = await bcrypt.compare(password, user.password);
+    if (!isMatch) {
+      return res.status(400).json({ message: 'Identifiants incorrects.' });
+    }
+
+    if (user.status === 'Bloqué') {
+      return res.status(403).json({ message: 'Votre compte a été suspendu par un administrateur.' });
+    }
+
+    const token = jwt.sign({ userId: user._id }, JWT_SECRET, { expiresIn: '7d' });
+
+    res.json({
+      message: 'Connexion réussie',
+      access_token: token,
+      user: {
+        id: user._id,
+        email: user.email,
+        name: user.name,
+        role: user.role,
+        status: user.status
+      }
+    });
+  } catch (error) {
+    console.error('Erreur Connexion:', error);
+    res.status(500).json({ message: 'Erreur serveur lors de la connexion.' });
+  }
 });
 
+
+// ==========================================
+// 5. ROUTES PAIEMENTS (UTILISATEUR)
+// ==========================================
 
 app.post('/api/payments/submit', authenticateUser, async (req, res) => {
-  const { offer, phone, transNum } = req.body;
+  try {
+    const { offer, phone, transNum } = req.body;
 
-  if (!phone || !transNum) {
-    return res.status(400).json({ message: 'Le numéro de téléphone et l\'ID de transaction sont requis.' });
-  }
+    if (!phone || !transNum) {
+      return res.status(400).json({ message: 'Le numéro de téléphone et l\'ID de transaction sont requis.' });
+    }
 
-  // Récupérer le nom de l'utilisateur
-  const { data: profile } = await supabaseAdmin
-    .from('profiles')
-    .select('name')
-    .eq('id', req.user.id)
-    .single();
+    const now = new Date();
+    const dateStr = `${now.toLocaleDateString('fr-FR')} à ${now.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })}`;
+    const autoId = `PAY-${Math.floor(100 + Math.random() * 900)}`;
+    const amountMap = { 'Premium': '15 USD', 'Builder': '120 USD', 'Founder': '180 USD' };
 
-  const now = new Date();
-  const dateStr = `${now.toLocaleDateString('fr-FR')} à ${now.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })}`;
-  const autoId = `PAY-${Math.floor(100 + Math.random() * 900)}`;
-  const amountMap = { 'Premium': '15 USD', 'Builder': '120 USD', 'Founder': '180 USD' };
-
-  const { data, error } = await supabaseAdmin
-    .from('transactions')
-    .insert([{
-      id: autoId,
-      trans_num: transNum,
+    const transaction = new Transaction({
+      customId: autoId,
+      transNum: transNum,
       phone: phone,
-      date_envoi: dateStr,
-      user_id: req.user.id,
-      user_name: profile ? profile.name : req.user.email,
+      dateEnvoi: dateStr,
+      userId: req.user._id,
+      userName: req.user.name,
       offer: offer || 'Premium',
       amount: amountMap[offer] || '15 USD',
       channel: 'Mobile Money',
       status: 'En attente'
-    }])
-    .select()
-    .single();
+    });
 
-  if (error) {
-    console.error('Erreur insertion transaction:', error);
-    return res.status(500).json({ message: 'Erreur lors de l\'enregistrement de la transaction.' });
+    await transaction.save();
+
+    res.status(201).json({
+      message: 'Transaction enregistrée et transmise pour approbation.',
+      transaction
+    });
+  } catch (error) {
+    console.error('Erreur soumission transaction:', error);
+    res.status(500).json({ message: 'Erreur lors de l\'enregistrement de la transaction.' });
   }
-
-  res.status(201).json({
-    message: 'Transaction enregistrée et transmise pour approbation.',
-    transaction: data
-  });
 });
 
 
+// ==========================================
+// 6. ROUTES ADMINISTRATION (ADMIN)
+// ==========================================
+
+// Liste des transactions
 app.get('/api/admin/transactions', authenticateUser, requireAdmin, async (req, res) => {
-  const { data, error } = await supabaseAdmin
-    .from('transactions')
-    .select('*')
-    .order('created_at', { ascending: false });
-
-  if (error) {
-    return res.status(500).json({ message: 'Erreur récupération des transactions.' });
+  try {
+    const transactions = await Transaction.find().sort({ createdAt: -1 });
+    res.json(transactions);
+  } catch (error) {
+    res.status(500).json({ message: 'Erreur lors de la récupération des transactions.' });
   }
-
-  res.json(data);
 });
 
-
+// Approuver un paiement
 app.post('/api/admin/approve-payment', authenticateUser, requireAdmin, async (req, res) => {
-  const { txId } = req.body;
+  try {
+    const { txId } = req.body; // txId peut être customId (ex: PAY-123) ou _id
 
-  if (!txId) {
-    return res.status(400).json({ message: 'ID de transaction requis.' });
+    if (!txId) {
+      return res.status(400).json({ message: 'ID de transaction requis.' });
+    }
+
+    const tx = await Transaction.findOne({ $or: [{ customId: txId }, { _id: mongoose.Types.ObjectId.isValid(txId) ? txId : null }] });
+
+    if (!tx) {
+      return res.status(404).json({ message: 'Transaction introuvable.' });
+    }
+
+    tx.status = 'Validé';
+    await tx.save();
+
+    // Mettre à jour le rôle de l'utilisateur
+    if (tx.userId) {
+      await User.findByIdAndUpdate(tx.userId, { role: tx.offer });
+    }
+
+    res.json({
+      message: `Paiement approuvé ! L'utilisateur a été passé au statut ${tx.offer}.`
+    });
+  } catch (error) {
+    console.error('Erreur approbation:', error);
+    res.status(500).json({ message: 'Erreur lors de la validation du paiement.' });
   }
-
-  
-  const { data: tx, error: txError } = await supabaseAdmin
-    .from('transactions')
-    .select('*')
-    .eq('id', txId)
-    .single();
-
-  if (txError || !tx) {
-    return res.status(404).json({ message: 'Transaction introuvable.' });
-  }
-
-  
-  await supabaseAdmin
-    .from('transactions')
-    .update({ status: 'Validé' })
-    .eq('id', txId);
-
-
-  if (tx.user_id) {
-    await supabaseAdmin
-      .from('profiles')
-      .update({ role: tx.offer })
-      .eq('id', tx.user_id);
-  }
-
-  res.json({
-    message: `Paiement approuvé ! L'utilisateur a été passé en statut ${tx.offer}.`
-  });
 });
 
-
+// Liste des utilisateurs
 app.get('/api/admin/users', authenticateUser, requireAdmin, async (req, res) => {
-  const { data, error } = await supabaseAdmin
-    .from('profiles')
-    .select('*')
-    .order('created_at', { ascending: false });
-
-  if (error) return res.status(500).json({ message: 'Erreur chargement utilisateurs.' });
-
-  res.json(data);
-});
-
-
-app.post('/api/admin/toggle-block-user', authenticateUser, requireAdmin, async (req, res) => {
-  const { userId, newStatus } = req.body; // newStatus: 'Actif' ou 'Bloqué'
-
-  const { error } = await supabaseAdmin
-    .from('profiles')
-    .update({ status: newStatus })
-    .eq('id', userId);
-
-  if (error) return res.status(500).json({ message: 'Erreur mise à jour statut utilisateur.' });
-
-  res.json({ message: `Statut utilisateur modifié en : ${newStatus}` });
-});
-
-
-app.post('/api/admin/broadcast', authenticateUser, requireAdmin, async (req, res) => {
-  const { title, message, targetSpace } = req.body;
-
-  if (!title || !message) {
-    return res.status(400).json({ message: 'Titre et message requis.' });
+  try {
+    const users = await User.find().select('-password').sort({ createdAt: -1 });
+    res.json(users);
+  } catch (error) {
+    res.status(500).json({ message: 'Erreur chargement utilisateurs.' });
   }
+});
 
-  
-  await supabaseAdmin
-    .from('notifications')
-    .insert([{ title, message, target_space: targetSpace || 'Général' }]);
+// Bloquer / Débloquer un utilisateur
+app.post('/api/admin/toggle-block-user', authenticateUser, requireAdmin, async (req, res) => {
+  try {
+    const { userId, newStatus } = req.body; // newStatus: 'Actif' ou 'Bloqué'
 
-  res.json({ message: 'Notification et publication diffusées avec succès.' });
+    await User.findByIdAndUpdate(userId, { status: newStatus });
+
+    res.json({ message: `Statut utilisateur modifié en : ${newStatus}` });
+  } catch (error) {
+    res.status(500).json({ message: 'Erreur lors de la modification du statut.' });
+  }
+});
+
+// Diffuser une annonce / notification
+app.post('/api/admin/broadcast', authenticateUser, requireAdmin, async (req, res) => {
+  try {
+    const { title, message, targetSpace } = req.body;
+
+    if (!title || !message) {
+      return res.status(400).json({ message: 'Titre et message requis.' });
+    }
+
+    const notification = new Notification({
+      title,
+      message,
+      targetSpace: targetSpace || 'Général'
+    });
+
+    await notification.save();
+
+    res.json({ message: 'Notification et publication diffusées avec succès.' });
+  } catch (error) {
+    res.status(500).json({ message: 'Erreur lors de la diffusion.' });
+  }
 });
 
 
+// ==========================================
+// 7. ROUTE SERVEUR STATIQUE (FRONT-END SPA)
+// ==========================================
 app.get('*', (req, res) => {
   res.sendFile(path.join(__dirname, 'public', 'index.html'));
 });
 
-
+// ==========================================
+// 8. DÉMARRAGE DU SERVEUR
+// ==========================================
 app.listen(PORT, () => {
-  console.log(`⚡ Serveur AfriTech Supabase démarré sur http://localhost:${PORT}`);
+  console.log(`⚡ Serveur AfriTech MongoDB démarré sur http://localhost:${PORT}`);
 });
