@@ -1,1 +1,880 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="description" content="Panneau d'Administration AfriTech Hub V1.">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self' data: blob: 'unsafe-inline'; img-src 'self' data: blob: https:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'self'">
+  <title>AfriTech Hub — Console Administration</title>
+  <style>
+    :root{
+      --navy:#0d1227;--navy2:#18203d;--navy3:#25305a;--gold:#f4ae3d;--mint:#24c7a3;
+      --coral:#ed6b5a;--paper:#f8f6f0;--white:#fff;--ink:#171a2a;--muted:#6f7280;
+      --line:#e8e3d8;--soft:#f1ede4;--success:#16866d;--warning:#a56700;--danger:#b5392c;
+      --blue:#6f8cff;--purple:#9a7cf8;--shadow:0 14px 42px rgba(13,18,39,.10);--radius:18px;
+    }
+    *{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--paper);color:var(--ink);font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;-webkit-font-smoothing:antialiased}
+    button,input,textarea,select{font:inherit}button{cursor:pointer}a{color:inherit;text-decoration:none}img{max-width:100%}.hidden{display:none!important}
+    :focus-visible{outline:3px solid rgba(244,174,61,.45);outline-offset:2px}
+    .demo-bar{position:sticky;top:0;z-index:1200;min-height:54px;padding:9px 14px;background:rgba(13,18,39,.98);color:#fff;display:flex;align-items:center;gap:8px;flex-wrap:wrap;border-bottom:1px solid rgba(255,255,255,.10);backdrop-filter:blur(14px)}
+    .demo-label{font-size:10px;font-weight:900;letter-spacing:.12em;text-transform:uppercase;opacity:.58;margin-right:4px}.demo-spacer{flex:1}.demo-hint{font-size:11px;color:#aeb2c5}.demo-reset{border:0;background:transparent;color:#aeb2c5;font-size:12px}
+    .brand{display:flex;align-items:center;gap:9px;font-weight:900;letter-spacing:-.03em}.mark{width:30px;height:30px;position:relative;flex:0 0 auto}.mark b,.mark i{position:absolute;display:block}.mark b{width:9px;height:9px;border-radius:50%;background:var(--gold);left:10.5px;top:10.5px}.mark i{width:5px;height:5px;border-radius:50%;background:var(--gold)}.mark i:nth-child(2){left:1px;top:2px}.mark i:nth-child(3){right:1px;top:2px}.mark i:nth-child(4){left:1px;bottom:2px}.mark i:nth-child(5){right:1px;bottom:2px}.mark:before,.mark:after{content:"";position:absolute;left:5px;top:14px;width:20px;height:1.5px;background:var(--gold);opacity:.65;transform:rotate(38deg)}.mark:after{transform:rotate(-38deg)}
+    .btn{border:0;border-radius:11px;padding:11px 16px;display:inline-flex;align-items:center;justify-content:center;gap:8px;font-weight:850;transition:transform .13s ease,box-shadow .15s ease,opacity .15s ease}.btn:hover{transform:translateY(-1px)}.btn:active{transform:scale(.98)}.btn-sm{padding:8px 12px;font-size:13px;border-radius:9px}.btn-block{width:100%}.btn-primary{background:var(--gold);color:var(--navy)}.btn-dark{background:var(--navy);color:#fff}.btn-mint{background:var(--mint);color:var(--navy)}.btn-coral{background:var(--coral);color:#fff}.btn-soft{background:var(--soft);color:var(--ink)}.btn-outline{background:transparent;border:1.5px solid var(--navy);color:var(--navy)}.btn-ghost{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.12);color:#fff}.btn-danger{background:#ffe0dc;color:#8c251b}.btn:disabled{cursor:not-allowed;opacity:.48;transform:none}
+    .badge{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:5px 10px;font-size:11.5px;font-weight:850;background:var(--soft);color:var(--ink)}.badge.gold{background:#ffe2ad;color:#6f4300}.badge.mint{background:#bdf2e6;color:#065c49}.badge.coral{background:#ffd8d2;color:#7c2318}.badge.blue{background:#dce3ff;color:#304baf}.badge.dark{background:var(--navy);color:#fff}.badge.gray{background:#ececf1;color:#505360}.badge.success{background:#d3f1e8;color:#126953}.badge.tiny{font-size:10px;padding:3px 7px}
+    .card{background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:20px;box-shadow:0 1px 0 rgba(13,18,39,.02)}.card.click{transition:transform .15s ease,box-shadow .15s ease}.card.click:hover{transform:translateY(-2px);box-shadow:var(--shadow)}.card.dark{background:var(--navy);color:#fff;border-color:rgba(255,255,255,.08)}.card.soft{background:var(--soft)}.card.gold{background:var(--gold);border-color:var(--gold)}
+    .grid{display:grid;gap:16px}.grid-2{grid-template-columns:repeat(2,minmax(0,1fr))}.grid-3{grid-template-columns:repeat(3,minmax(0,1fr))}.grid-4{grid-template-columns:repeat(4,minmax(0,1fr))}.stack{display:grid;gap:12px}.row{display:flex;align-items:center;gap:12px}.row-between{display:flex;align-items:center;justify-content:space-between;gap:14px}.wrap{flex-wrap:wrap}.grow{flex:1}.muted{color:var(--muted)}.small{font-size:12px}.tiny{font-size:10.5px}.strong{font-weight:850}.divider{height:1px;background:var(--line);margin:18px 0}.eyebrow{font-size:10.5px;font-weight:900;letter-spacing:.12em;text-transform:uppercase;color:var(--warning)}
+    h1,h2,h3,h4{letter-spacing:-.035em}h1{font-size:clamp(28px,4vw,42px);margin:0 0 8px}h2{font-size:clamp(23px,3vw,32px)}h3{font-size:18px}.page-title{margin-bottom:22px}.page-title p{margin:4px 0 0;color:var(--muted);line-height:1.65}
+    .field{display:grid;gap:6px;margin-bottom:13px}.field label{font-size:11.5px;color:#555867;font-weight:850}.input,.select,.textarea{width:100%;border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:11px;padding:12px 13px;outline:none}.textarea{min-height:100px;resize:vertical}.input:focus,.select:focus,.textarea:focus{border-color:var(--gold);box-shadow:0 0 0 3px rgba(244,174,61,.15)}
+    .app-layout{min-height:calc(100vh - 54px);display:flex;background:var(--paper)}.sidebar{width:244px;background:var(--navy2);color:#fff;padding:20px 14px;position:sticky;top:54px;height:calc(100vh - 54px);overflow:auto;flex:0 0 auto}.sidebar-head{padding:0 9px 20px}.side-link{display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:99px;margin:2px 0;color:#b6bbcd;font-size:13px;font-weight:720;cursor:pointer}.side-link:hover{background:rgba(255,255,255,.06);color:#fff}.side-link.active{background:rgba(244,174,61,.15);color:var(--gold)}.app-main{flex:1;min-width:0;padding:30px clamp(18px,4vw,42px) 80px}.app-top{display:flex;align-items:flex-start;justify-content:space-between;gap:15px;margin-bottom:22px}.app-top h1{font-size:28px}.top-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.metric{background:#fff;border:1px solid var(--line);border-radius:16px;padding:18px}.metric .value{font-size:26px;font-weight:900;margin:7px 0 3px}.metric .label{font-size:12px;color:var(--muted)}.metric .trend{font-size:11px;color:var(--success);margin-top:7px}.progress{height:7px;border-radius:999px;background:var(--line);overflow:hidden}.progress i{display:block;height:100%;background:var(--gold);border-radius:inherit}.list-row{display:flex;align-items:center;gap:12px;padding:14px 16px;border-top:1px solid var(--line)}.list-row:first-child{border-top:0}.icon-box{width:36px;height:36px;border-radius:11px;background:var(--soft);display:grid;place-items:center;flex:0 0 auto}.mobile-bottom{display:none}.mobile-head{display:none}
+    .admin-alerts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}.admin-table{width:100%;border-collapse:collapse;background:#fff;border:1px solid var(--line);border-radius:15px;overflow:hidden}.admin-table th,.admin-table td{text-align:left;padding:12px 13px;border-bottom:1px solid var(--line);font-size:12px;vertical-align:middle}.admin-table th{font-size:10px;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);background:#fbfaf7}.admin-table tr:last-child td{border-bottom:0}.toolbar{display:flex;gap:8px;align-items:center;justify-content:space-between;margin-bottom:14px;flex-wrap:wrap}.search{display:flex;align-items:center;gap:7px;background:#fff;border:1px solid var(--line);border-radius:10px;padding:9px 12px;min-width:230px}.search input{border:0;outline:0;width:100%;background:transparent;font-size:12.5px}.filter-row{display:flex;gap:7px;flex-wrap:wrap}.permission-matrix{display:grid;grid-template-columns:1.4fr repeat(3,110px);border:1px solid var(--line);border-radius:14px;overflow:hidden;background:#fff}.permission-matrix>div{padding:11px 12px;border-bottom:1px solid var(--line);border-right:1px solid var(--line);font-size:11.5px}.permission-matrix>div:nth-child(4n){border-right:0}.permission-matrix .head{font-weight:900;background:#fbfaf7}.switch{width:38px;height:22px;border-radius:999px;background:#d8d8df;position:relative}.switch:after{content:"";position:absolute;width:16px;height:16px;border-radius:50%;background:#fff;top:3px;left:3px;box-shadow:0 1px 4px rgba(0,0,0,.18)}.switch.on{background:var(--mint)}.switch.on:after{left:19px}.chart{height:170px;display:flex;align-items:end;gap:10px;border-bottom:1px solid var(--line);padding:0 6px}.bar{flex:1;min-width:18px;background:linear-gradient(var(--gold),#ffd28a);border-radius:7px 7px 0 0;position:relative}.bar span{position:absolute;top:-20px;width:100%;text-align:center;font-size:9.5px;color:var(--muted)}.audit-row{display:grid;grid-template-columns:120px 1fr 140px 90px;gap:10px;align-items:center;padding:12px 0;border-top:1px solid var(--line);font-size:11.5px}.audit-row:first-child{border-top:0}.cms-preview{background:var(--navy);color:#fff;border-radius:18px;padding:25px}.cms-preview p{color:#b7bbca;line-height:1.6}.empty{padding:44px 20px;text-align:center;border:1px dashed #ccc5b6;border-radius:16px;color:var(--muted)}
+    .chat-box{display:flex;flex-direction:column;height:480px;background:#fff;border:1px solid var(--line);border-radius:var(--radius);overflow:hidden}
+    .chat-msg{padding:10px 14px;border-bottom:1px solid var(--soft);display:flex;gap:10px;align-items:flex-start}
+    .chat-msg.mine{background:#fdfbf7}
+    .modal-backdrop{position:fixed;inset:0;z-index:2000;background:rgba(9,12,28,.72);display:grid;place-items:center;padding:18px}.modal{width:min(620px,100%);max-height:90vh;overflow:auto;background:var(--paper);border-radius:22px;padding:22px;box-shadow:0 24px 80px rgba(0,0,0,.3)}.modal-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:16px}.close{border:0;background:var(--soft);width:34px;height:34px;border-radius:10px;font-size:20px}.toast-wrap{position:fixed;right:18px;bottom:18px;z-index:2500;display:grid;gap:8px}.toast{background:var(--navy);color:#fff;padding:13px 15px;border-radius:13px;box-shadow:var(--shadow);font-size:12.5px;min-width:250px}.toast b{display:block;margin-bottom:3px}.toast span{color:#b7bbca}.toast.success{border-left:4px solid var(--mint)}.toast.warning{border-left:4px solid var(--gold)}
 
+    @media(max-width:980px){.sidebar{width:210px}.permission-matrix{grid-template-columns:1.3fr repeat(3,80px)}}
+    @media(max-width:760px){.demo-hint{display:none}.demo-bar{padding:8px}.demo-spacer{display:none}.sidebar{display:none}.app-main{padding:20px 15px 92px}.mobile-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px}.mobile-bottom{display:grid;position:fixed;bottom:0;left:0;right:0;z-index:1000;grid-template-columns:repeat(5,1fr);padding:8px 5px calc(8px + env(safe-area-inset-bottom));background:rgba(13,18,39,.97);border-top:1px solid rgba(255,255,255,.08)}.mobile-bottom button{border:0;background:transparent;color:#9198b1;font-size:9.5px;display:grid;place-items:center;gap:3px}.mobile-bottom button b{font-size:17px}.mobile-bottom button.active{color:var(--gold)}.app-top{display:none}.admin-alerts{grid-template-columns:1fr}.admin-table{display:block;overflow:auto}.permission-matrix{grid-template-columns:1.3fr repeat(3,70px);overflow:auto}.audit-row{grid-template-columns:1fr}.toast-wrap{left:12px;right:12px;bottom:86px}.toast{min-width:0}}
+  </style>
+</head>
+<body>
+  <noscript><div style="padding:20px;font-family:system-ui">Cette démonstration nécessite JavaScript activé dans le navigateur.</div></noscript>
+  <div id="app"></div>
+  <div id="modal-root"></div>
+  <div id="toast-root" class="toast-wrap" aria-live="polite"></div>
+<script>
+(()=>{
+  'use strict';
+  const STORAGE='afritech_complete_prototype_v1';
+  const DEFAULT={
+    space:'admin',route:'admin-dashboard',role:'Admin',adminAuthenticated:false,adminUser:'Admin AfriTech',
+    adminSupportChat:[
+      {id:1, sender:'user', userName:'Divine Tshisekedi', userEmail:'divine@example.test', text:'Bonjour l’équipe AfriTech, comment rejoindre la prochaine cohorte Founder ?', time:'Hier à 15:10'},
+      {id:2, sender:'admin', userName:'Admin AfriTech', userEmail:'admin@afritech.hub', text:'Bonjour Divine ! Les candidatures ouvrent la semaine prochaine. Votre dossier est bien pré-enregistré.', time:'Hier à 16:00'}
+    ],
+    serviceRequests:[
+      {id:1, author:'Divine Tshisekedi', email:'divine@example.test', title:'Assistance intégration API Payment', category:'Développement', description:'Besoin d’un accompagnement technique pour raccorder le module Mobile Money.', status:'Nouveau', date:'Aujourd’hui à 11:20'}
+    ],
+    proposedProjects:[
+      {id:1, author:'Grace Mwamba', email:'grace@example.test', name:'AgriTrace RDC', category:'Agritech', description:'Solution de traçabilité des produits agricoles de la ferme aux marchés.', helpNeeded:'Mentorat & Cohorte Builder', status:'Nouveau', date:'Hier à 16:45'}
+    ],
+    notifications:[
+      {id:1,title:'Nouvelle tâche Builder',text:'Tester le parcours vendeur avant vendredi.',type:'Projet',unread:true},
+      {id:2,title:'Billet disponible',text:'Votre billet AfriTech Day et son QR code sont prêts.',type:'Événement',unread:true}
+    ],
+    posts:[
+      {id:1,author:'Équipe AfriTech',role:'Annonce officielle',space:'Général',text:'Bienvenue sur la plateforme AfriTech Hub !',likes:12,comments:0,commentList:[],visibility:'Publique (Visible par tous)',photo:null,photoExpires:null,shares:0}
+    ],
+    transactions:[
+      {id:'PAY-774', transNum:'TXN-9948201', phone:'0989845895', date:'29/07/2026 à 18:13', member:'Divine Tshisekedi', offer:'Premium', amount:'15 USD', channel:'Mobile Money', status:'En attente'},
+      {id:'PAY-775', transNum:'TXN-3301928', phone:'0821258381', date:'29/07/2026 à 17:45', member:'Yannick Kalonji', offer:'Founder', amount:'180 USD', channel:'Carte Bancaire', status:'Validé'},
+      {id:'PAY-776', transNum:'TXN-1102938', phone:'0989845895', date:'28/07/2026 à 14:20', member:'Grace Mwamba', offer:'Builder', amount:'120 USD', channel:'Mobile Money', status:'Échoué'}
+    ],
+    content:{heroTitle:'Transformez votre intérêt pour la technologie en projet réel.',heroText:'AfriTech Hub rassemble événements, communauté, ressources, projets et accompagnement.',about:'AfriTech construit un environnement où les talents deviennent des builders.'},
+    projects:[
+      {id:1,name:'Kivu Market',cat:'Marketplace',stage:'Prototype',progress:62,visibility:'Privé',summary:'Une place de marché légère qui connecte producteurs locaux et acheteurs.',target:'Commerçants et producteurs urbains',next:'Tester le nouveau parcours vendeur',github:'github.com/demo/kivu-market',demo:'kivu-market.demo',members:['Divine T.','Emmanuel B.'],tasks:[],deliverables:[]},
+      {id:2,name:'SoleilPay',cat:'Fintech',stage:'Validation',progress:28,visibility:'Équipe',summary:'Un outil simplifié pour suivre paiements et dépenses de petites entreprises.',target:'TPE et petits commerces',next:'Interroger cinq commerçants',github:'—',demo:'—',members:['Divine T.'],tasks:[],deliverables:[]},
+      {id:3,name:'AgriLink RDC',cat:'Agritech',stage:'Lancement',progress:88,visibility:'Public',summary:'Un annuaire et service de mise en relation entre producteurs agricoles et acheteurs.',target:'Agriculteurs, hôtels et marchés',next:'Mesurer les premières commandes',github:'github.com/demo/agrilink',demo:'agrilink.demo',members:['Grace M.','Patrick I.'],tasks:[],deliverables:[]}
+    ],
+    users:[
+      {id:1,name:'Grace Mwamba',email:'grace@example.test',status:'Builder',city:'Lubumbashi',cohort:'Builder 04',flag:'—',projects:2},
+      {id:2,name:'Yannick Kalonji',email:'yannick@example.test',status:'Founder',city:'Kinshasa',cohort:'—',flag:'Paiement en attente',projects:1},
+      {id:3,name:'Divine Tshisekedi',email:'divine@example.test',status:'Premium',city:'Lubumbashi',cohort:'—',flag:'—',projects:3},
+      {id:4,name:'Patrick Ilunga',email:'patrick@example.test',status:'Gratuit',city:'Likasi',cohort:'—',flag:'Profil incomplet',projects:0}
+    ],
+    waitlist:[
+      {id:1,name:'Élodie K.',program:'Founder',status:'Admissible',position:1,reservation:'Aucune'},
+      {id:2,name:'Moïse L.',program:'Builder 05',status:'En attente',position:2,reservation:'Aucune'},
+      {id:3,name:'Jonathan M.',program:'Founder',status:'Invité',position:3,reservation:'Expire dans 17 h'}
+    ],
+    audit:[
+      {time:'27/07 10:42',actor:'Admin général',action:'Modification du prix Premium',target:'Offre Premium',ip:'10.20.x.x'},
+      {time:'27/07 10:16',actor:'Aline — Admin',action:'Validation d’un livrable',target:'Kivu Market',ip:'10.21.x.x'},
+      {time:'27/07 09:55',actor:'Système',action:'Webhook de paiement traité',target:'PAY-2026-774',ip:'fournisseur'}
+    ]
+  };
+
+  const clone=o=>JSON.parse(JSON.stringify(o));
+  let state=load();
+  function load(){
+    try{
+      const v=localStorage.getItem(STORAGE);
+      if(v){
+        const parsed=JSON.parse(v);
+        return Object.assign(clone(DEFAULT),parsed);
+      }
+    }catch(_){ }
+    return clone(DEFAULT);
+  }
+  function save(){try{localStorage.setItem(STORAGE,JSON.stringify(state))}catch(_){ }}
+  
+  state.space = 'admin';
+  if (!state.route || !state.route.startsWith('admin-')) {
+    state.route = 'admin-dashboard';
+  }
+  if (!state.transactions) {
+    state.transactions = clone(DEFAULT.transactions);
+  }
+
+  // SYNCHRONISATION AUTOMATIQUE DES DEMANDES DE PAIEMENT REÇUES D'APP.HTML
+  if(state.serviceRequests && state.serviceRequests.length){
+    state.serviceRequests.forEach(sr => {
+      if(sr.category === 'Paiement' && !state.transactions.some(t => t.transNum && sr.description.includes(t.transNum))){
+        const phoneMatch = sr.description.match(/N° Tel:\s*([^|]+)/i);
+        const txidMatch = sr.description.match(/ID Transaction:\s*(.+)/i);
+        const offerMatch = sr.title.match(/Paiement\s+(\w+)/i);
+
+        const phone = phoneMatch ? phoneMatch[1].trim() : '0989845895';
+        const txid = txidMatch ? txidMatch[1].trim() : 'TXN-' + Math.floor(Math.random()*100000);
+        const offer = offerMatch ? offerMatch[1].trim() : 'Premium';
+
+        state.transactions.unshift({
+          id: 'PAY-' + Math.floor(100 + Math.random()*900),
+          transNum: txid,
+          phone: phone,
+          date: sr.date,
+          member: sr.author,
+          offer: offer,
+          amount: offer==='Builder'?'120 USD':offer==='Founder'?'180 USD':'15 USD',
+          channel: 'Mobile Money',
+          status: 'En attente'
+        });
+      }
+    });
+  }
+
+  const esc=s=>String(s??'').replace(/[&<>'"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;',"'":'&#39;','"':'&quot;'}[c]));
+  const money=n=>new Intl.NumberFormat('fr-FR',{style:'currency',currency:'USD',maximumFractionDigits:0}).format(n);
+  const badge=(t,c='')=>`<span class="badge ${c}">${esc(t)}</span>`;
+  const btn=(t,c='btn-primary',action='',extra='')=>`<button class="btn ${c}" ${action?`data-action="${esc(action)}"`:''} ${extra}>${t}</button>`;
+  const card=(body,c='')=>`<div class="card ${c}">${body}</div>`;
+  const progress=n=>`<div class="progress"><i style="width:${Math.max(0,Math.min(100,Number(n)||0))}%"></i></div>`;
+  const toast=(title,text='',kind='success')=>{const root=document.getElementById('toast-root');const el=document.createElement('div');el.className=`toast ${kind}`;el.innerHTML=`<b>${esc(title)}</b>${text?`<span>${esc(text)}</span>`:''}`;root.appendChild(el);setTimeout(()=>el.remove(),3200)};
+  function openModal(body){document.getElementById('modal-root').innerHTML=`<div class="modal-backdrop"><div class="modal" role="dialog" aria-modal="true">${body}</div></div>`}
+  function closeModal(){document.getElementById('modal-root').innerHTML=''}
+  
+  function demoBar(){
+    return `<div class="demo-bar"><span class="demo-label">Portail Administration AfriTech</span><span class="badge gold">Accès Sécurisé</span><span class="demo-spacer"></span><span class="demo-hint">Données fictives · aucun réseau · navigation locale</span><button class="demo-reset" data-action="reset-demo">Réinitialiser</button></div>`;
+  }
+
+  // CONNEXION ADMIN OBLIGATOIRE
+  function adminLoginPage(){
+    return `
+      <div style="width:min(440px, calc(100% - 32px)); margin:70px auto 40px">
+        <div class="card" style="padding:32px; box-shadow:var(--shadow)">
+          <div style="text-align:center; margin-bottom:20px">
+            <div style="font-size:42px; margin-bottom:8px">🛡️</div>
+            <h2 style="margin:0">Connexion Administrateur</h2>
+            <p class="small muted" style="margin-top:6px">Veuillez saisir votre nom et mot de passe pour déverrouiller la console d'administration.</p>
+          </div>
+          <form onsubmit="event.preventDefault(); document.getElementById('login-admin-btn')?.click();">
+            <div class="field">
+              <label>Nom d'utilisateur Administrateur</label>
+              <input class="input" id="admin-login-username" value="${esc(state.adminUser || 'Admin AfriTech')}" placeholder="Nom d'utilisateur">
+            </div>
+            <div class="field">
+              <label>Mot de passe</label>
+              <input class="input" type="password" id="admin-login-password" value="admin123" placeholder="••••••••">
+            </div>
+            <div style="margin-top:22px">
+              ${btn('🔒 Accéder à l\'Administration', 'btn-primary btn-block', 'login-admin', 'id="login-admin-btn"')}
+            </div>
+          </form>
+          <div class="notice" style="margin-top:18px; text-align:center; font-size:11.5px">
+            Note de démo : Nom : <strong>Admin AfriTech</strong> / Mot de passe : <strong>admin123</strong>
+          </div>
+        </div>
+      </div>
+    `;
+  }
+
+  const adminNav=[['admin-dashboard','⌂','Tableau de bord'],['admin-payments','📥','Paiements & Réception TX'],['admin-notifications','📣','Notification & Publication'],['admin-support','💬','Support & Messages Directs'],['admin-proposals','📩','Services & Projets reçus'],['admin-users','♙','Utilisateurs'],['admin-permissions','⌘','Admins & permissions'],['admin-projects','▣','Projets & accès'],['admin-community','◎','Communauté & modération'],['admin-resources','▤','Ressources'],['admin-events','◫','Événements & présence'],['admin-plans','◉','Offres & abonnements'],['admin-cohorts','▥','Cohortes Builder'],['admin-founder','◆','Founder'],['admin-waitlist','≡','Listes d’attente'],['admin-accompaniment','◇','Accompagnement'],['admin-analytics','▦','Statistiques'],['admin-content','✎','Contenus du site'],['admin-audit','⌁','Audit & sécurité'],['admin-settings','⚙','Paramètres']];
+
+  function shell(body){
+    const nav=adminNav;
+    const bottom=[['admin-dashboard','⌂','Accueil'],['admin-payments','📥','Réception TX'],['admin-notifications','📣','Annonce'],['admin-users','♙','Membres'],['admin-settings','☰','Plus']];
+
+    return `<div class="app-layout"><aside class="sidebar admin"><div class="sidebar-head"><div class="brand">🛡️ <span>Administration</span></div><div class="tiny" style="color:#6f789d;margin-top:8px">Connecté : ${esc(state.adminUser || 'Admin')}</div></div>${nav.map((n,i)=>`<div class="side-link ${state.route===n[0]?'active':''}" data-app-route="${n[0]}"><span>${n[1]}</span><span>${n[2]}</span></div>`).join('')}<div class="side-link" data-action="logout-admin" style="margin-top:20px;color:var(--coral)">🚪 <span>Déconnexion</span></div></aside><main class="app-main"><div class="mobile-head"><div class="brand">🛡️ <span>Administration</span></div><button class="btn btn-soft btn-sm" data-action="mobile-app-menu">☰</button></div>${body}</main><nav class="mobile-bottom">${bottom.map(n=>`<button class="${state.route===n[0]?'active':''}" data-app-route="${n[0]}"><b>${n[1]}</b><span>${n[2]}</span></button>`).join('')}</nav></div>`
+  }
+  
+  function top(title,sub='',actions=''){
+    const pubNotifBtn = btn('📣 Annonce', 'btn-soft btn-sm', 'open-notif-pub-modal');
+    const receiveTxBtn = btn('📥 Réceptionner TX', 'btn-primary btn-sm', 'open-receive-trans-modal');
+    const logoutBtn = btn('🚪 Déconnexion', 'btn-soft btn-sm', 'logout-admin');
+    return `<div class="app-top"><div><div class="small muted">${esc(sub)}</div><h1>${esc(title)}</h1></div><div class="top-actions">${receiveTxBtn}${pubNotifBtn}${logoutBtn}${actions}</div></div>`
+  }
+
+  function adminSupport(){
+    const msgs = state.adminSupportChat || [];
+    return shell(`
+      ${top('Support & Messages Directs', 'Répondre en direct aux questions transmises par les membres', badge('Administrateur','gold'))}
+      <div class="card chat-box">
+        <div class="row-between" style="padding:12px 16px;background:var(--soft);border-bottom:1px solid var(--line)">
+          <div class="strong">💬 Discussion avec les membres (Support officiel)</div>
+          ${badge('Support Admin','gold')}
+        </div>
+        <div style="flex:1;overflow-y:auto;padding:16px" class="stack">
+          ${msgs.map(m=>`
+            <div class="chat-msg ${m.sender==='admin'?'mine':''}">
+              <div class="avatar" style="width:32px;height:32px;font-size:12px;flex:0 0 auto;${m.sender==='admin'?'background:var(--navy);color:#fff':''}">
+                ${m.sender==='admin'?'🛡️':esc(m.userName[0])}
+              </div>
+              <div class="grow">
+                <div class="row-between">
+                  <strong>${esc(m.userName)} ${m.sender==='admin'?'<small class="badge gold tiny">Admin (Vous)</small>':''}</strong>
+                  <span class="tiny muted">${esc(m.time)}</span>
+                </div>
+                <div style="font-size:13.5px;margin-top:3px">${esc(m.text)}</div>
+              </div>
+            </div>
+          `).join('')||'<div class="empty">Aucun message de support pour l’instant.</div>'}
+        </div>
+        <div style="padding:14px;border-top:1px solid var(--line);background:#fff">
+          <div class="row" style="gap:8px">
+            <input class="input" id="admin-reply-input" placeholder="Répondre au membre en tant qu'administrateur..." onkeydown="if(event.key==='Enter')document.getElementById('send-admin-btn')?.click()">
+            <button class="btn btn-primary" id="send-admin-btn" data-action="send-admin-reply">Envoyer la réponse</button>
+          </div>
+        </div>
+      </div>
+    `);
+  }
+
+  function adminProposals(){
+    const reqs = state.serviceRequests || [];
+    const props = state.proposedProjects || [];
+    return shell(`
+      ${top('Services & Projets Reçus', 'Gestion des demandes de service et propositions de projets transmises par les membres', badge('Administrateur','gold'))}
+      <div class="grid grid-2">
+        <div class="metric"><div class="value">${reqs.length}</div><div class="label">Demandes / Offres de Service</div></div>
+        <div class="metric"><div class="value">${props.length}</div><div class="label">Projets Proposés à l'équipe</div></div>
+      </div>
+      <div class="grid grid-2" style="margin-top:20px">
+        <div class="stack">
+          <div class="card">
+            <h3 style="margin-top:0">🛠️ Demandes de Service reçues</h3>
+            <div class="stack">
+              ${reqs.map(s => `
+                <div class="card soft stack" style="padding:14px">
+                  <div class="row-between">
+                    <strong>${esc(s.title)}</strong>
+                    ${badge(s.status||'Nouveau', s.status==='Traité'?'success':'gold')}
+                  </div>
+                  <div class="tiny muted">Par : ${esc(s.author)} (${esc(s.email||'')}) · ${esc(s.date)}</div>
+                  <p class="small" style="margin:4px 0">${esc(s.description)}</p>
+                  <div class="row wrap" style="margin-top:6px">
+                    ${s.status!=='Traité'?`<button class="btn btn-mint btn-sm tiny" data-action="mark-service-done:${s.id}">✓ Marquer Traité</button>`:''}
+                    <button class="btn btn-danger btn-sm tiny" data-action="delete-service-req:${s.id}">Supprimer</button>
+                  </div>
+                </div>
+              `).join('')||'<div class="empty">Aucune demande de service reçue.</div>'}
+            </div>
+          </div>
+        </div>
+        <div class="stack">
+          <div class="card">
+            <h3 style="margin-top:0">🚀 Projets Proposés reçus</h3>
+            <div class="stack">
+              ${props.map(p => `
+                <div class="card soft stack" style="padding:14px">
+                  <div class="row-between">
+                    <strong>${esc(p.name)}</strong>
+                    ${badge(p.status||'Nouveau', p.status==='Validé'?'success':'gold')}
+                  </div>
+                  <div class="tiny muted">Proposé par : ${esc(p.author)} (${esc(p.email||'')}) · ${esc(p.category||'Général')} · ${esc(p.date)}</div>
+                  <p class="small" style="margin:4px 0"><strong>Description :</strong> ${esc(p.description)}</p>
+                  ${p.helpNeeded?`<div class="tiny" style="color:var(--navy2);background:rgba(244,174,61,.15);padding:6px;border-radius:6px"><strong>Besoins :</strong> ${esc(p.helpNeeded)}</div>`:''}
+                  <div class="row wrap" style="margin-top:6px">
+                    ${p.status!=='Validé'?`<button class="btn btn-mint btn-sm tiny" data-action="mark-proposal-valid:${p.id}">✓ Valider le projet</button>`:''}
+                    <button class="btn btn-danger btn-sm tiny" data-action="delete-proposal:${p.id}">Supprimer</button>
+                  </div>
+                </div>
+              `).join('')||'<div class="empty">Aucun projet proposé.</div>'}
+            </div>
+          </div>
+        </div>
+      </div>
+    `);
+  }
+
+  function adminDashboard(){
+    const totalInbox = (state.serviceRequests||[]).length + (state.proposedProjects||[]).length;
+    return shell(`${top('Tableau de bord — Administration','Ce qui exige une action aujourd’hui',badge('Administrateur général','gold'))}<div class="admin-alerts">${[['📥','Réceptionner un paiement / transaction','admin-payments','gold'],['📩',`${totalInbox} service(s) / projet(s) reçus`,'admin-proposals','gold'],['💬','Messages support membres','admin-support','mint'],['♙','12 profils ou candidatures à analyser','admin-users','mint'],['📣','Diffuser une notification / publication','admin-notifications','gold']].map(a=>`<div class="card click row" data-app-route="${a[2]}"><div class="icon-box">${a[0]}</div><div class="grow strong">${a[1]}</div><span>›</span></div>`).join('')}</div><div class="grid grid-4" style="margin-top:20px"><div class="metric"><div class="value">${state.users.length}</div><div class="label">Membres inscrits</div><div class="trend">+42 ce mois</div></div><div class="metric"><div class="value">${state.projects.length}</div><div class="label">Projets actifs</div><div class="trend">11 en Prototype/MVP</div></div><div class="metric"><div class="value">${money(4200)}</div><div class="label">Revenus du mois</div><div class="trend">87 % paiements réussis</div></div><div class="metric"><div class="value">94%</div><div class="label">Présence événementielle</div><div class="trend">AfriTech Day précédent</div></div></div><div class="grid grid-2" style="margin-top:20px">${card(`<h3 style="margin-top:0">Activité récente</h3><div class="timeline"><div class="timeline-item"><div class="time">10h42</div><div class="text">Prix Premium modifié par l’Administrateur général.</div></div><div class="timeline-item"><div class="time">10h16</div><div class="text">Livrable validé sur Kivu Market.</div></div><div class="timeline-item"><div class="time">09h55</div><div class="text">Paiement confirmé et reçu généré.</div></div></div>`)}${card(`<h3 style="margin-top:0">Occupation</h3><div class="row-between"><span>Builder — Cohorte 04</span><strong>24 / 30</strong></div>${progress(80)}<div class="row-between" style="margin-top:16px"><span>Founder — Projets actifs</span><strong>8 / 10</strong></div>${progress(80)}<div class="row-between" style="margin-top:16px"><span>AfriTech Day</span><strong>260 / 300</strong></div>${progress(87)}`)}</div>`)
+  }
+
+  function adminUsers(){
+    return shell(`
+      ${top('Utilisateurs','Rechercher, filtrer, activer Premium/Builder, bloquer ou supprimer',btn('+ Ajouter un utilisateur','btn-primary btn-sm','add-user'))}
+      <div class="toolbar">
+        <div class="filter-row">
+          ${badge('Tous','dark')}
+          ${badge('Gratuits','soft')}
+          ${badge('Premium','soft')}
+          ${badge('Builder','soft')}
+          ${badge('Founder','soft')}
+          ${badge('Bloqués','coral')}
+        </div>
+        <div class="search">⌕ <input placeholder="Nom, e-mail, ville ou compétence"></div>
+      </div>
+      <div style="overflow:auto">
+        <table class="admin-table">
+          <thead>
+            <tr>
+              <th>Membre</th>
+              <th>Statut</th>
+              <th>Ville</th>
+              <th>Cohorte</th>
+              <th>Projets</th>
+              <th>Alerte</th>
+              <th style="text-align:right">Activation / Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${state.users.map(u=>`
+              <tr>
+                <td>
+                  <strong>${esc(u.name)}</strong>
+                  <div class="tiny muted">${esc(u.email)}</div>
+                </td>
+                <td>${badge(u.status, u.status==='Bloqué'?'coral':u.status==='Premium'?'mint':u.status==='Builder'?'gold':u.status==='Founder'?'coral':'gray')}</td>
+                <td>${esc(u.city)}</td>
+                <td>${esc(u.cohort)}</td>
+                <td>${u.projects}</td>
+                <td>${u.flag==='—'?badge('Aucune','gray'):badge(u.flag,'coral')}</td>
+                <td style="text-align:right">
+                  <div class="row wrap" style="gap:4px;justify-content:flex-end">
+                    ${u.status !== 'Premium' ? `<button class="btn btn-mint btn-sm tiny" data-action="set-status:${u.id}:Premium" title="Activer immédiatement Premium">⭐ Premium</button>` : ''}
+                    ${u.status !== 'Builder' ? `<button class="btn btn-primary btn-sm tiny" data-action="set-status:${u.id}:Builder" title="Activer immédiatement Builder">🛠️ Builder</button>` : ''}
+                    <button class="btn ${u.status==='Bloqué'?'btn-soft':'btn-coral'} btn-sm tiny" data-action="block-user:${u.id}">
+                      ${u.status==='Bloqué'?'🔓':'🔒'}
+                    </button>
+                    <button class="btn btn-danger btn-sm tiny" data-action="delete-user:${u.id}" title="Supprimer définitivement">
+                      🗑️
+                    </button>
+                  </div>
+                </td>
+              </tr>
+            `).join('')||'<tr><td colspan="7" class="empty">Aucun utilisateur trouvé.</td></tr>'}
+          </tbody>
+        </table>
+      </div>
+    `);
+  }
+
+  function adminPermissions(){const perms=['Utilisateurs et profils','Publications et signalements','Projets et accompagnement','Événements','Cohortes et listes d’attente','Paiements et remboursements','Offres et prix','Journaux d’audit'];return shell(`${top('Administrateurs & permissions','Permissions granulaires contrôlées par l’Administrateur général',btn('+ Ajouter un administrateur','btn-primary btn-sm','add-admin'))}<div class="card"><div class="permission-matrix"><div class="head">Permission</div><div class="head">Admin général</div><div class="head">Aline</div><div class="head">Patrick</div>${perms.map((p,i)=>`<div>${p}</div><div><div class="switch on"></div></div><div><div class="switch ${i<6?'on':''}"></div></div><div><div class="switch ${[1,2,3].includes(i)?'on':''}"></div></div>`).join('')}</div><div class="notice" style="margin-top:14px">Un administrateur ne peut pas modifier ses propres permissions. Les actions financières, de sécurité et de suppression massive peuvent rester réservées à l’Administrateur général.</div></div>`)}
+  function adminProjects(){return shell(`${top('Projets & accès','Suivre uniquement les projets auxquels AfriTech possède un accès autorisé')}<div class="toolbar"><div class="filter-row">${badge('Actifs','dark')}${badge('Bloqués','soft')}${badge('Builder','soft')}${badge('Founder','soft')}</div><div class="search">⌕ <input placeholder="Rechercher un projet"></div></div><div style="overflow:auto"><table class="admin-table"><thead><tr><th>Projet</th><th>Étape</th><th>Propriétaire</th><th>Accès AfriTech</th><th>Progression</th><th>Alerte</th></tr></thead><tbody>${state.projects.map((p,i)=>`<tr><td><strong>${esc(p.name)}</strong><div class="tiny muted">${esc(p.cat)}</div></td><td>${badge(p.stage,'gold')}</td><td>${esc(p.members[0])}</td><td>${badge(p.visibility==='Privé'?'Sur invitation':'Autorisé',p.visibility==='Privé'?'gray':'success')}</td><td style="min-width:130px">${progress(p.progress)}</td><td>${i===1?badge('Validation faible','coral'):badge('Stable','gray')}</td></tr>`).join('')}</tbody></table></div>`)}
+  function adminCommunity(){return shell(`${top('Communauté & modération','Publications, espaces, signalements et actions administratives')}<div class="grid grid-4"><div class="metric"><div class="value">428</div><div class="label">Publications ce mois</div></div><div class="metric"><div class="value">1 912</div><div class="label">Commentaires</div></div><div class="metric"><div class="value">7</div><div class="label">Signalements reçus</div></div><div class="metric"><div class="value">1</div><div class="label">À traiter</div></div></div><div class="grid grid-2" style="margin-top:20px"><div class="stack">${card(`<div class="row-between"><h3 style="margin:0">Signalement #RPT-042</h3>${badge('Reçu','coral')}</div><p class="small muted">Motif : promotion commerciale répétitive dans la communauté générale.</p><div class="card soft"><strong>Publication concernée</strong><p class="small">« Contactez-moi pour acheter des abonnements… »</p></div><div class="row wrap" style="margin-top:12px">${btn('Masquer','btn-soft btn-sm','moderate-hide')}${btn('Avertir','btn-primary btn-sm','moderate-warn')}${btn('Rejeter','btn-outline btn-sm','moderate-dismiss')}</div>`)}${card(`<h3 style="margin-top:0">Actions possibles</h3><div class="feature-list"><span>Masquer ou supprimer un contenu</span><span>Avertir le membre</span><span>Suspendre temporairement</span><span>Bloquer le compte</span><span>Enregistrer le motif et l’auteur</span></div>`)}</div><aside>${card(`<h3 style="margin-top:0">Espaces communautaires</h3>${['Général','Premium','Builder 04','Founder','Likasi','Développement web'].map(s=>`<div class="list-row"><div class="grow"><div class="title">${s}</div><div class="sub">Accès configurable</div></div><span>›</span></div>`).join('')}${btn('+ Créer un espace','btn-soft btn-block btn-sm','new-space','style="margin-top:10px"')}`,'table-card')}</aside></div>`)}
+  function adminResources(){return shell(`${top('Ressources','Publier, classer, restreindre et archiver les contenus',btn('+ Nouvelle ressource','btn-primary btn-sm','new-resource'))}<div style="overflow:auto"><table class="admin-table"><thead><tr><th>Titre</th><th>Type</th><th>Accès</th><th>Statut</th><th>Consultations</th><th></th></tr></thead><tbody>${[['Checklist de validation','Checklist','Premium','Publié','184'],['GitHub pour débuter','Guide','Gratuit','Publié','412'],['Tests utilisateurs S3','Replay','Builder 04','Publié','29'],['Guide de lancement','PDF','Founder','Brouillon','0']].map(r=>`<tr><td><strong>${r[0]}</strong></td><td>${r[1]}</td><td>${badge(r[2],r[2]==='Gratuit'?'gray':r[2]==='Premium'?'mint':r[2].includes('Builder')?'gold':'coral')}</td><td>${badge(r[3],r[3]==='Publié'?'success':'gray')}</td><td>${r[4]}</td><td>›</td></tr>`).join('')}</tbody></table></div>`)}
+  function adminEvents(){return shell(`${top('Événements & présence','Créer, publier, inscrire, scanner et suivre les participants',btn('+ Créer un événement','btn-primary btn-sm','new-event'))}<div class="grid grid-3"><div class="metric"><div class="value">260</div><div class="label">Inscrits AfriTech Day</div></div><div class="metric"><div class="value">40</div><div class="label">Places restantes</div></div><div class="metric"><div class="value">18</div><div class="label">Liste d’attente</div></div></div><div class="grid grid-2" style="margin-top:20px">${card(`<div class="row-between"><div><span class="badge mint">Publié</span><h2>AfriTech Day 2026</h2><div class="small muted">14 novembre · Likasi · 300 places</div></div><span style="font-size:36px">◫</span></div><div style="margin:14px 0">${progress(87)}</div><div class="row wrap">${btn('Gérer les inscriptions','btn-soft btn-sm','event-registrations')}${btn('Ouvrir le scanner','btn-primary btn-sm','scan-ticket')}${btn('Exporter CSV','btn-outline btn-sm','export-event')}</div>`)}${card(`<h3 style="margin-top:0">Scanner et contrôle</h3><div class="notice">Le vrai scanner utilise la caméra, vérifie le billet côté serveur et empêche la réutilisation ou l’usage d’un billet annulé.</div><div class="field" style="margin-top:14px"><label>Recherche manuelle</label><input class="input" placeholder="Nom, e-mail ou identifiant billet"></div>${btn('Rechercher le participant','btn-soft btn-sm','manual-attendance')}`)}</div>`)}
+  function adminPlans(){return shell(`${top('Offres & abonnements','Prix, durées, avantages, accès et renouvellements administrables',btn('+ Créer une offre','btn-primary btn-sm','new-plan'))}<div class="grid grid-4">${[['Open','0 USD','Toujours actif','Gratuit'],['Premium','15 USD','Mensuel / trimestriel','Actif'],['Builder','120 USD','8 semaines','Actif'],['Founder','Sur candidature','12 semaines','Actif']].map(p=>`<div class="card"><div class="row-between"><h3>${p[0]}</h3>${badge(p[3],p[3]==='Actif'?'success':'gray')}</div><div style="font-size:22px;font-weight:900">${p[1]}</div><p class="small muted">${p[2]}</p>${btn('Configurer','btn-soft btn-sm','configure-plan')}</div>`).join('')}</div><div class="grid grid-2" style="margin-top:20px">${card(`<h3 style="margin-top:0">Règles Premium</h3><div class="feature-list"><span>Mensuel et trimestriel</span><span>Renouvellement manuel ou automatique</span><span>Consentement explicite</span><span>Délai de grâce de 3 jours</span><span>Données conservées après suspension</span></div>`)}${card(`<h3 style="margin-top:0">Historique des prix</h3><div class="timeline"><div class="timeline-item"><div class="time">27 juillet</div><div class="text">Premium mensuel : 12 → 15 USD</div></div><div class="timeline-item"><div class="time">10 juillet</div><div class="text">Builder activé pour la cohorte 04</div></div></div>`)}</div>`)}
+
+  // PAGE PAIEMENTS & RÉCEPIENT DES TRANSACTIONS (ID, N° TRANSACTION, DATE ET BOUTON APPROUVER & ACTIVER)
+  function adminPayments(){
+    const txs = state.transactions || [];
+    const pendingCount = txs.filter(t => t.status === 'En attente' || t.status === 'Nouveau').length;
+
+    return shell(`
+      ${top('Paiements & Réception TX','Approuver manuellement les numéros de transaction envoyés par les utilisateurs', badge(`${pendingCount} en attente`,'gold'))}
+      
+      <div class="card" style="margin-bottom:20px;border-left:4px solid var(--gold)">
+        <h3 style="margin-top:0">📥 Transactions Reçues des Utilisateurs à Approuver</h3>
+        <p class="small muted">Voici les preuves de paiement (N° de téléphone et ID de transaction) envoyées par les membres. Cliquez sur <strong>"✓ Approuver & Activer"</strong> pour valider le paiement et faire passer l'utilisateur au statut Premium ou Builder.</p>
+        
+        <div style="overflow:auto;margin-top:14px">
+          <table class="admin-table">
+            <thead>
+              <tr>
+                <th>ID Généré</th>
+                <th>Date d'Envoi</th>
+                <th>Membre / Payeur</th>
+                <th>Offre Demandée</th>
+                <th>N° Téléphone</th>
+                <th>N° / ID Transaction</th>
+                <th>Statut</th>
+                <th style="text-align:right">Action de Validation</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${txs.map(t=>`
+                <tr>
+                  <td><strong>${esc(t.id)}</strong></td>
+                  <td><span class="tiny muted">${esc(t.date)}</span></td>
+                  <td><strong>${esc(t.member)}</strong></td>
+                  <td>${badge(t.offer, t.offer==='Premium'?'mint':t.offer==='Builder'?'gold':'coral')}</td>
+                  <td><code style="background:var(--soft);padding:3px 6px;border-radius:6px;font-size:11.5px">${esc(t.phone || '0989845895')}</code></td>
+                  <td><code style="background:var(--soft);padding:3px 6px;border-radius:6px;font-weight:bold;font-size:11.5px">${esc(t.transNum)}</code></td>
+                  <td>${badge(t.status, t.status==='Validé'||t.status==='Réussi'?'success':t.status==='Échoué'?'coral':'gold')}</td>
+                  <td style="text-align:right">
+                    ${(t.status === 'En attente' || t.status === 'Nouveau') ? `
+                      <button class="btn btn-mint btn-sm tiny" data-action="approve-payment:${t.id}">
+                        ✓ Approuver & Activer ${esc(t.offer)}
+                      </button>
+                    ` : `
+                      <span class="tiny badge success">✓ Approuvé</span>
+                    `}
+                  </td>
+                </tr>
+              `).join('')||'<tr><td colspan="8" class="empty">Aucune transaction reçue pour le moment.</td></tr>'}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card" style="margin-bottom:20px">
+        <h3 style="margin-top:0">➕ Enregistrer Manuellement une Transaction</h3>
+        <p class="small muted">Saisissez les informations si vous recevez un paiement en direct. L'ID et la Date seront générés automatiquement.</p>
+        <div class="grid grid-4">
+          <div class="field">
+            <label>N° de Transaction (Mobile Money / Carte)</label>
+            <input class="input" id="admin-tx-num" placeholder="Ex: TXN-99842104">
+          </div>
+          <div class="field">
+            <label>Membre / Client Payeur</label>
+            <input class="input" id="admin-tx-member" placeholder="Ex: Divine Tshisekedi">
+          </div>
+          <div class="field">
+            <label>Offre / Service</label>
+            <select class="select" id="admin-tx-offer">
+              <option value="Premium">Premium (15 USD)</option>
+              <option value="Builder">Builder (120 USD)</option>
+              <option value="Founder">Founder (180 USD)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Canal de Paiement</label>
+            <select class="select" id="admin-tx-channel">
+              <option value="Mobile Money">Mobile Money</option>
+              <option value="Carte Bancaire">Carte Bancaire</option>
+            </select>
+          </div>
+        </div>
+        <div class="row-between wrap" style="margin-top:8px">
+          <div class="small muted">📅 Date système automatique lors de la validation (${new Date().toLocaleDateString('fr-FR')} à ${new Date().toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'})})</div>
+          ${btn('💾 Valider et Enregistrer', 'btn-primary', 'receive-transaction')}
+        </div>
+      </div>
+
+      <div class="grid grid-4">
+        <div class="metric"><div class="value">${money(4200)}</div><div class="label">Réussi ce mois</div></div>
+        <div class="metric"><div class="value">${txs.length}</div><div class="label">Transactions reçues</div></div>
+        <div class="metric"><div class="value">3</div><div class="label">Paiements échoués</div></div>
+        <div class="metric"><div class="value">2</div><div class="label">Demandes de facture</div></div>
+      </div>
+    `);
+  }
+
+  function adminCohorts(){return shell(`${top('Cohortes Builder','Calendrier, capacité, membres, jalons et présentation finale',btn('+ Nouvelle cohorte','btn-primary btn-sm','new-cohort'))}<div class="grid grid-2">${card(`<div class="row-between"><div><span class="badge gold">En cours</span><h2>Builder — Cohorte 04</h2></div><strong>24 / 30</strong></div><p class="small muted">01 juillet → 25 août · Semaine 5 / 8</p>${progress(80)}<div class="row wrap" style="margin-top:14px">${btn('Voir les participants','btn-soft btn-sm','cohort-members')}${btn('Gérer le calendrier','btn-soft btn-sm','cohort-calendar')}${btn('Ouvrir l’espace','btn-dark btn-sm','cohort-space')}</div>`)}${card(`<div class="row-between"><div><span class="badge blue">À venir</span><h2>Builder — Cohorte 05</h2></div><strong>12 / 30</strong></div><p class="small muted">15 septembre → 10 novembre · 18 places</p>${progress(40)}<div class="row wrap" style="margin-top:14px">${btn('Gérer les admissions','btn-soft btn-sm','cohort-admissions')}${btn('Liste d’attente','btn-primary btn-sm','admin-waitlist')}</div>`)}</div><div class="page-title" style="margin-top:25px"><h2>Calendrier de la cohorte 04</h2></div><div class="grid grid-4">${['S1 Problème','S2 Validation','S3 Cahier des charges','S4 Prototype','S5 Tests','S6 MVP','S7 Publication','S8 Présentation'].map((x,i)=>card(`<div class="small muted">Semaine ${i+1}</div><h3>${x}</h3>${badge(i<4?'Terminé':i===4?'Actuel':'À venir',i<4?'success':i===4?'gold':'gray')}`)).join('')}</div>`)}
+  function adminFounder(){return shell(`${top('Founder','Maximum 10 projets actifs, chacun avec sa propre période de 12 semaines')}<div class="grid grid-4"><div class="metric"><div class="value">8 / 10</div><div class="label">Projets actifs</div></div><div class="metric"><div class="value">2</div><div class="label">Places libres</div></div><div class="metric"><div class="value">9</div><div class="label">Candidats admissibles</div></div><div class="metric"><div class="value">1</div><div class="label">Réservation active</div></div></div><div style="overflow:auto;margin-top:20px"><table class="admin-table"><thead><tr><th>Projet</th><th>Founder</th><th>Semaine</th><th>Objectif actuel</th><th>Responsable</th><th>État</th></tr></thead><tbody>${[['SoleilPay','Yannick K.','7 / 12','Tests de prix','Aline M.','Actif'],['EduBox','Sarah N.','10 / 12','Lancement pilote','Patrick I.','Actif'],['Kivu Market','Divine T.','3 / 12','Validation marché','Aline M.','Actif']].map(r=>`<tr><td><strong>${r[0]}</strong></td><td>${r[1]}</td><td>${r[2]}</td><td>${r[3]}</td><td>${r[4]}</td><td>${badge(r[5],'success')}</td></tr>`).join('')}</tbody></table></div>`)}
+  function adminWaitlist(){return shell(`${top('Listes d’attente','Ordre, admissibilité, invitations, réservations et expirations')}<div style="overflow:auto"><table class="admin-table"><thead><tr><th>Position</th><th>Candidat</th><th>Programme</th><th>Statut</th><th>Réservation</th><th>Action</th></tr></thead><tbody>${state.waitlist.map(w=>`<tr><td><strong>#${w.position}</strong></td><td>${esc(w.name)}</td><td>${esc(w.program)}</td><td>${badge(w.status,w.status==='Admissible'?'mint':w.status==='Invité'?'gold':'gray')}</td><td>${esc(w.reservation)}</td><td>${w.status==='Admissible'?btn('Inviter','btn-primary btn-sm',`invite-waitlist:${w.id}`):btn('Voir','btn-soft btn-sm','view-waitlist')}</td></tr>`).join('')}</tbody></table></div><div class="grid grid-2" style="margin-top:18px">${card(`<h3 style="margin-top:0">Règle Builder</h3><p class="small muted">Liste par cohorte. Le remplacement est autorisé seulement dans la fenêtre initiale ; ensuite le candidat passe vers la cohorte suivante.</p>`)}${card(`<h3 style="margin-top:0">Règle Founder</h3><p class="small muted">Liste continue. Le premier candidat admissible reçoit une réservation de 24 heures lorsque la place est libérée.</p>`)}</div>`)}
+  function adminAccompaniment(){return shell(`${top('Accompagnement','Responsables, objectifs, retards, sessions et notes internes')}<div class="grid grid-4"><div class="metric"><div class="value">32</div><div class="label">Projets accompagnés</div></div><div class="metric"><div class="value">7</div><div class="label">Tâches en retard</div></div><div class="metric"><div class="value">4</div><div class="label">Projets bloqués</div></div><div class="metric"><div class="value">12</div><div class="label">Sessions cette semaine</div></div></div><div style="overflow:auto;margin-top:20px"><table class="admin-table"><thead><tr><th>Projet</th><th>Programme</th><th>Responsable</th><th>Prochaine action</th><th>Session</th><th>Alerte</th></tr></thead><tbody>${[['Kivu Market','Builder','Aline M.','Tester avec 10 commerçants','Jeu. 10h','Livrable à revoir'],['SoleilPay','Founder','Patrick I.','Tester le prix','Ven. 14h','—'],['AgriLink RDC','Builder','Aline M.','Préparer lancement','Sam. 09h','2 tâches en retard']].map(r=>`<tr><td><strong>${r[0]}</strong></td><td>${r[1]}</td><td>${r[2]}</td><td>${r[3]}</td><td>${r[4]}</td><td>${r[5]==='—'?badge('Aucune','gray'):badge(r[5],'coral')}</td></tr>`).join('')}</tbody></table></div>`)}
+
+  function adminNotifications(){
+    return shell(`
+      ${top('Notification & Publication','Diffuser simultanément des notifications internes et des publications officielles')}
+      <div class="card" style="margin-bottom:20px;border-left:4px solid var(--gold)">
+        <h3 style="margin-top:0">📣 Notification et Publication combinées</h3>
+        <p class="small muted">Rédigez ci-dessous un message. Il sera transmis aux membres sous forme de notification ET publié automatiquement sur le fil de la communauté.</p>
+        <div class="grid grid-2">
+          <div class="field">
+            <label>Titre de l'annonce / notification</label>
+            <input class="input" id="admin-notif-pub-title" placeholder="Ex: Maintenance du serveur, Ouverture des candidatures...">
+          </div>
+          <div class="field">
+            <label>Cible / Espace communautaire</label>
+            <select class="select" id="admin-notif-pub-target">
+              <option value="Général">Tous les membres (Général)</option>
+              <option value="Premium">Espace Premium</option>
+              <option value="Builder">Cohorte Builder</option>
+              <option value="Founder">Programme Founder</option>
+            </select>
+          </div>
+        </div>
+        <div class="field">
+          <label>Message à diffuser et publier</label>
+          <textarea class="textarea" id="admin-notif-pub-msg" placeholder="Rédigez le texte complet de l'annonce..."></textarea>
+        </div>
+        ${btn('🚀 Envoyer la notification et publier', 'btn-primary', 'send-notification-publication')}
+      </div>
+
+      <div class="grid grid-2">
+        ${card(`
+          <h3 style="margin-top:0">Notifications envoyées récemment</h3>
+          <div class="stack">
+            ${(state.notifications||[]).map(n => `
+              <div class="list-row">
+                <div class="icon-box">📣</div>
+                <div class="grow">
+                  <div class="title">${esc(n.title)}</div>
+                  <div class="sub">${esc(n.text)}</div>
+                </div>
+                ${badge(n.type||'Admin', 'gold')}
+              </div>
+            `).join('')||'<div class="empty">Aucune notification envoyée.</div>'}
+          </div>
+        `)}
+        ${card(`
+          <h3 style="margin-top:0">Publications officielles récentes</h3>
+          <div class="stack">
+            ${(state.posts||[]).filter(p => p.author.includes('AfriTech')).map(p => `
+              <div class="list-row">
+                <div class="icon-box">📌</div>
+                <div class="grow">
+                  <div class="title">${esc(p.text)}</div>
+                  <div class="sub">Espace: ${esc(p.space)} · ♡ ${p.likes}</div>
+                </div>
+                ${badge('Publié', 'success')}
+              </div>
+            `).join('')||'<div class="empty">Aucune publication officielle.</div>'}
+          </div>
+        `)}
+      </div>
+    `);
+  }
+
+  function adminAnalytics(){const vals=[42,65,48,84,71,92,77,108,95,122,116,138];return shell(`${top('Statistiques','Acquisition, activation, exécution, business, communauté et talents')}<div class="grid grid-4"><div class="metric"><div class="value">31%</div><div class="label">Visiteur → compte</div></div><div class="metric"><div class="value">58%</div><div class="label">Compte → premier projet</div></div><div class="metric"><div class="value">22%</div><div class="label">Gratuit → offre payante</div></div><div class="metric"><div class="value">67%</div><div class="label">Builder → prototype publié</div></div></div><div class="grid grid-2" style="margin-top:20px">${card(`<h3 style="margin-top:0">Nouveaux membres</h3><div class="chart">${vals.map(v=>`<div class="bar" style="height:${v}px"><span>${Math.round(v/2)}</span></div>`).join('')}</div><div class="row-between tiny muted"><span>Jan.</span><span>Déc.</span></div>`)}${card(`<h3 style="margin-top:0">Funnel AfriTech Day</h3><div class="list-row"><div class="grow"><div class="title">Visiteurs de la page</div></div><strong>1 850</strong></div><div class="list-row"><div class="grow"><div class="title">Inscrits</div></div><strong>300</strong></div><div class="list-row"><div class="grow"><div class="title">Présents</div></div><strong>282</strong></div><div class="list-row"><div class="grow"><div class="title">Comptes complétés</div></div><strong>218</strong></div><div class="list-row"><div class="grow"><div class="title">Offres payantes</div></div><strong>46</strong></div>`)}</div><div class="grid grid-3" style="margin-top:20px">${card('<h3>Exécution</h3><p class="small muted">18 projets cadrés · 11 prototypes · 7 MVP · 4 lancements</p>')}${card('<h3>Communauté</h3><p class="small muted">428 publications · 1 912 commentaires · 7 signalements</p>')}${card('<h3>Talents</h3><p class="small muted">23 profils prometteurs · 8 recommandations internes</p>')}</div>`)}
+  function adminContent(){return shell(`${top('Contenus du site','Modifier les textes et contenus éditoriaux sans changer le code')}<div class="project-layout"><div class="card"><div class="field"><label>Titre principal de l’accueil</label><textarea class="textarea" id="cms-title">${esc(state.content.heroTitle)}</textarea></div><div class="field"><label>Texte de présentation</label><textarea class="textarea" id="cms-text">${esc(state.content.heroText)}</textarea></div><div class="field"><label>Présentation À propos</label><textarea class="textarea" id="cms-about">${esc(state.content.about)}</textarea></div>${btn('Enregistrer et publier','btn-primary','save-content')}</div><aside class="cms-preview"><div class="eyebrow" style="color:var(--gold)">Aperçu de l’accueil</div><h2>${esc(state.content.heroTitle)}</h2><p>${esc(state.content.heroText)}</p></aside></div><div class="grid grid-3" style="margin-top:20px">${card('<h3>FAQ</h3><p class="small muted">Créer, modifier, trier et publier les questions.</p><button class="btn btn-soft btn-sm">Gérer</button>')}${card('<h3>Programmes et tarifs</h3><p class="small muted">Les textes, prix, avantages et capacités sont administrables.</p><button class="btn btn-soft btn-sm">Gérer</button>')}${card('<h3>Pages légales</h3><p class="small muted">Conditions, confidentialité, propriété et remboursements.</p><button class="btn btn-soft btn-sm">Gérer</button>')}</div>`)}
+  function adminAudit(){return shell(`${top('Audit, sécurité & résilience','Journaux, incidents, sauvegardes et contrôles de sécurité')}<div class="grid grid-4"><div class="metric"><div class="value">0</div><div class="label">Incident critique</div></div><div class="metric"><div class="value">2</div><div class="label">Alertes à examiner</div></div><div class="metric"><div class="value">Aujourd’hui</div><div class="label">Dernière sauvegarde</div></div><div class="metric"><div class="value">Réussi</div><div class="label">Dernier test de restauration</div></div></div><div class="grid grid-2" style="margin-top:20px">${card(`<h3 style="margin-top:0">Journal d’audit</h3>${state.audit.map(a=>`<div class="audit-row"><span>${a.time}</span><div><strong>${a.action}</strong><div class="tiny muted">${a.target}</div></div><span>${a.actor}</span><span>${a.ip}</span></div>`).join('')}`)}${card(`<h3 style="margin-top:0">Contrôles attendus</h3><div class="feature-list"><span>MFA obligatoire pour l’Administrateur général</span><span>Permissions vérifiées côté serveur</span><span>Projets privés testés contre l’accès horizontal</span><span>Webhooks vérifiés et idempotents</span><span>Secrets absents du navigateur, des logs et du dépôt</span><span>Sauvegarde et restauration documentées</span></div><div class="row wrap">${btn('Voir les alertes','btn-soft btn-sm','security-alerts')}${btn('Tester la restauration','btn-primary btn-sm','test-restore')}</div>`)}</div>`)}
+  function adminSettings(){return shell(`${top('Paramètres','Identité, configuration, intégrations et environnements')}<div class="grid grid-2">${card(`<h3 style="margin-top:0">Identité</h3><div class="field"><label>Nom de la plateforme</label><input class="input" value="AfriTech Hub"></div><div class="field"><label>Langue initiale</label><select class="select"><option>Français</option></select></div><div class="field"><label>Devise</label><select class="select"><option>USD</option></select></div>${btn('Enregistrer','btn-dark btn-sm','generic-save')}`)}${card(`<h3 style="margin-top:0">Environnements</h3><div class="list-row"><div class="grow"><div class="title">Local</div><div class="sub">Données fictives de développement</div></div>${badge('Configuré','success')}</div><div class="list-row"><div class="grow"><div class="title">Staging</div><div class="sub">Tests intégrés et validation métier</div></div>${badge('Configuré','success')}</div><div class="list-row"><div class="grow"><div class="title">Production</div><div class="sub">Données réelles et accès restreint</div></div>${badge('Préparé','gold')}</div>`,'table-card')}${card(`<h3 style="margin-top:0">Intégrations</h3><div class="list-row"><div class="grow"><div class="title">Paiement carte</div><div class="sub">Fournisseur à sélectionner</div></div>${badge('À définir','gold')}</div><div class="list-row"><div class="grow"><div class="title">Mobile Money</div><div class="sub">Adaptateur indépendant</div></div>${badge('À définir','gold')}</div><div class="list-row"><div class="grow"><div class="title">AfriTech AI</div><div class="sub">Contrat d’intégration seulement</div></div>${badge('Désactivé','gray')}</div>`,'table-card')}${card(`<h3 style="margin-top:0">Capacités administrables</h3><div class="field"><label>Capacité Builder</label><input class="input" value="30"></div><div class="field"><label>Projets Founder actifs</label><input class="input" value="10"></div><div class="field"><label>Délai de réservation Founder</label><input class="input" value="24 heures"></div>${btn('Enregistrer','btn-dark btn-sm','generic-save')}`)}</div>`)}
+
+  function renderRoute(){
+    if(state.route==='admin-support')return adminSupport();
+    if(state.route==='admin-proposals')return adminProposals();
+    if(state.route==='admin-users')return adminUsers();
+    if(state.route==='admin-permissions')return adminPermissions();
+    if(state.route==='admin-projects')return adminProjects();
+    if(state.route==='admin-community')return adminCommunity();
+    if(state.route==='admin-resources')return adminResources();
+    if(state.route==='admin-events')return adminEvents();
+    if(state.route==='admin-plans')return adminPlans();
+    if(state.route==='admin-payments')return adminPayments();
+    if(state.route==='admin-cohorts')return adminCohorts();
+    if(state.route==='admin-founder')return adminFounder();
+    if(state.route==='admin-waitlist')return adminWaitlist();
+    if(state.route==='admin-accompaniment')return adminAccompaniment();
+    if(state.route==='admin-notifications')return adminNotifications();
+    if(state.route==='admin-analytics')return adminAnalytics();
+    if(state.route==='admin-content')return adminContent();
+    if(state.route==='admin-audit')return adminAudit();
+    if(state.route==='admin-settings')return adminSettings();
+    return adminDashboard();
+  }
+
+  function render(){
+    if(!state.adminAuthenticated){
+      document.getElementById('app').innerHTML = demoBar() + adminLoginPage();
+    } else {
+      document.getElementById('app').innerHTML = demoBar() + renderRoute();
+    }
+  }
+
+  function mobileMenu(){const nav=adminNav;openModal(`<div class="modal-head"><h2 style="margin:0">Navigation Admin</h2><button class="close" data-action="close-modal">×</button></div>${nav.map(n=>`<button class="btn btn-soft btn-block" style="margin:5px 0" data-app-route="${n[0]}">${n[1]} ${n[2]}</button>`).join('')}`)}
+
+  document.addEventListener('click',e=>{
+    const ar=e.target.closest('[data-app-route]');if(ar){state.route=ar.dataset.appRoute;save();render();closeModal();return}
+    const act=e.target.closest('[data-action]');if(!act)return;const a=act.dataset.action;
+    
+    if(a==='close-modal'){closeModal();return}
+    if(a==='reset-demo'){if(confirm('Réinitialiser toutes les données de la démonstration ?')){state=clone(DEFAULT);save();render();toast('Démonstration réinitialisée')}return}
+    if(a==='mobile-app-menu'){mobileMenu();return}
+
+    // TRAITEMENT CONNEXION ET DÉCONNEXION ADMIN
+    if(a==='login-admin'){
+      const username = document.getElementById('admin-login-username')?.value.trim();
+      const password = document.getElementById('admin-login-password')?.value.trim();
+      if(!username || !password){
+        toast('Accès refusé', 'Veuillez saisir votre nom et le mot de passe.', 'warning');
+        return;
+      }
+      state.adminAuthenticated = true;
+      state.adminUser = username;
+      save();
+      render();
+      toast('Connexion réussie !', `Bienvenue ${username}.`);
+      return;
+    }
+
+    if(a==='logout-admin'){
+      state.adminAuthenticated = false;
+      save();
+      render();
+      toast('Déconnexion', 'Vous avez été déconnecté du panneau d’administration.');
+      return;
+    }
+
+    // ACTION : APPROUVER UN PAIEMENT / TRANSACTION ET ACTIVER L'UTILISATEUR AUTOMATIQUEMENT
+    if(a.startsWith('approve-payment:')){
+      const txId = a.split(':')[1];
+      const tx = (state.transactions||[]).find(x => String(x.id) === String(txId));
+      
+      if(tx){
+        tx.status = 'Validé';
+        const targetStatus = tx.offer || 'Premium';
+
+        let u = (state.users||[]).find(x => x.name.toLowerCase().includes(tx.member.toLowerCase()) || tx.member.toLowerCase().includes(x.name.toLowerCase()));
+        if(!u && state.users.length) {
+          u = state.users.find(x => x.name.includes('Divine')) || state.users[0];
+        }
+
+        if(u){
+          u.status = targetStatus;
+          if(targetStatus === 'Builder') u.cohort = 'Builder 04';
+        }
+
+        save();
+        render();
+        toast('Paiement Approuvé !', `Transaction ${tx.transNum} validée. L'utilisateur ${u ? u.name : tx.member} a été passé en ${targetStatus}.`);
+      }
+      return;
+    }
+
+    // ACTION : RÉCEPTIONNER ET ENREGISTRER MANUELLEMENT UNE TRANSACTION
+    if(a==='open-receive-trans-modal'){
+      const now = new Date();
+      const currentDate = `${now.toLocaleDateString('fr-FR')} à ${now.toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'})}`;
+      openModal(`
+        <div class="modal-head">
+          <h2 style="margin:0">📥 Réceptionner une Transaction</h2>
+          <button class="close" data-action="close-modal">×</button>
+        </div>
+        <p class="small muted">Saisissez les détails. L'ID de transaction et la Date actuelle seront enregistrés et affichés automatiquement.</p>
+        <div class="field">
+          <label>N° de Transaction (Mobile Money / Carte)</label>
+          <input class="input" id="admin-tx-num" placeholder="Ex: TXN-99842104">
+        </div>
+        <div class="field">
+          <label>Nom du membre / Client Payeur</label>
+          <input class="input" id="admin-tx-member" placeholder="Ex: Divine Tshisekedi">
+        </div>
+        <div class="field">
+          <label>Offre / Service</label>
+          <select class="select" id="admin-tx-offer">
+            <option value="Premium">Premium (15 USD)</option>
+            <option value="Builder">Builder (120 USD)</option>
+            <option value="Founder">Founder (180 USD)</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Canal de Paiement</label>
+          <select class="select" id="admin-tx-channel">
+            <option value="Mobile Money">Mobile Money</option>
+            <option value="Carte Bancaire">Carte Bancaire</option>
+          </select>
+        </div>
+        <div class="notice" style="margin-bottom:14px">
+          📅 <strong>Date d'enregistrement automatique :</strong> ${currentDate}
+        </div>
+        ${btn('💾 Valider et Enregistrer la Transaction', 'btn-primary btn-block', 'receive-transaction')}
+      `);
+      return;
+    }
+
+    if(a==='receive-transaction'){
+      const transNum = document.getElementById('admin-tx-num')?.value.trim();
+      const member = document.getElementById('admin-tx-member')?.value.trim();
+      const offer = document.getElementById('admin-tx-offer')?.value || 'Premium';
+      const channel = document.getElementById('admin-tx-channel')?.value || 'Mobile Money';
+
+      if(!transNum || !member){
+        toast('Champs requis', 'Veuillez remplir le numéro de transaction et le nom du membre.', 'warning');
+        return;
+      }
+
+      const now = new Date();
+      const autoDate = `${now.toLocaleDateString('fr-FR')} à ${now.toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'})}`;
+      const autoId = `PAY-${Math.floor(100 + Math.random()*900)}`;
+      const amountMap = { 'Premium': '15 USD', 'Builder': '120 USD', 'Founder': '180 USD' };
+
+      if(!state.transactions) state.transactions = [];
+      state.transactions.unshift({
+        id: autoId,
+        transNum: transNum,
+        date: autoDate,
+        member: member,
+        offer: offer,
+        amount: amountMap[offer] || '15 USD',
+        channel: channel,
+        status: 'En attente'
+      });
+
+      save();
+      closeModal();
+      render();
+      toast('Transaction enregistrée !', `ID: ${autoId} | N°: ${transNum} | Date: ${autoDate}`);
+      return;
+    }
+
+    // ACTION : ACTIVATION MANUELLE D'UN STATUT (PREMIUM / BUILDER / AUTRE)
+    if(a.startsWith('set-status:')){
+      const [, id, newStatus] = a.split(':');
+      const u = (state.users||[]).find(x => String(x.id) === String(id));
+      if(u){
+        u.status = newStatus;
+        if(newStatus === 'Builder') u.cohort = 'Builder 04';
+        save();
+        render();
+        toast('Statut mis à jour !', `${u.name} a été activé en tant que ${newStatus}.`);
+      }
+      return;
+    }
+
+    if(a==='open-notif-pub-modal'){
+      openModal(`
+        <div class="modal-head">
+          <h2 style="margin:0">📣 Notification et Publication</h2>
+          <button class="close" data-action="close-modal">×</button>
+        </div>
+        <p class="small muted">Envoyez simultanément une notification interne et une publication officielle sur le fil communautaire.</p>
+        <div class="field">
+          <label>Titre de l'annonce</label>
+          <input class="input" id="admin-notif-pub-title" placeholder="Ex: Ouverture des candidatures, Annonce importante...">
+        </div>
+        <div class="field">
+          <label>Cible / Espace communautaire</label>
+          <select class="select" id="admin-notif-pub-target">
+            <option value="Général">Tous les membres (Général)</option>
+            <option value="Premium">Espace Premium</option>
+            <option value="Builder">Cohorte Builder</option>
+            <option value="Founder">Programme Founder</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Message de la notification et publication</label>
+          <textarea class="textarea" id="admin-notif-pub-msg" placeholder="Rédigez le contenu du message..."></textarea>
+        </div>
+        ${btn('🚀 Envoyer la notification et publier', 'btn-primary btn-block', 'send-notification-publication')}
+      `);
+      return;
+    }
+
+    if(a==='send-notification-publication'){
+      const title = document.getElementById('admin-notif-pub-title')?.value.trim();
+      const target = document.getElementById('admin-notif-pub-target')?.value || 'Général';
+      const msg = document.getElementById('admin-notif-pub-msg')?.value.trim();
+
+      if(!title || !msg){
+        toast('Champs requis', 'Veuillez remplir le titre et le message.', 'warning');
+        return;
+      }
+
+      if(!state.notifications) state.notifications = [];
+      state.notifications.unshift({
+        id: Date.now(),
+        title: title,
+        text: msg,
+        type: 'Événement',
+        unread: true
+      });
+
+      if(!state.posts) state.posts = [];
+      state.posts.unshift({
+        id: Date.now(),
+        author: 'Équipe AfriTech (Admin)',
+        role: 'Annonce officielle',
+        space: target,
+        text: `📌 [${title}] ${msg}`,
+        likes: 0,
+        comments: 0,
+        commentList: [],
+        visibility: 'Publique (Visible par tous)',
+        photo: null,
+        photoExpires: null,
+        shares: 0
+      });
+
+      save();
+      closeModal();
+      render();
+      toast('Notification et publication envoyées !', 'Diffusées avec succès auprès des membres.');
+      return;
+    }
+
+    if(a.startsWith('block-user:')){
+      const id = a.split(':')[1];
+      const u = (state.users||[]).find(x => String(x.id) === String(id));
+      if(u){
+        if(u.status === 'Bloqué'){
+          u.status = u.oldStatus || 'Gratuit';
+          toast('Utilisateur débloqué', `${u.name} a été débloqué avec succès.`);
+        } else {
+          u.oldStatus = u.status;
+          u.status = 'Bloqué';
+          toast('Utilisateur bloqué', `${u.name} a été bloqué avec succès.`, 'warning');
+        }
+        save();
+        render();
+      }
+      return;
+    }
+
+    if(a.startsWith('delete-user:')){
+      const id = a.split(':')[1];
+      const u = (state.users||[]).find(x => String(x.id) === String(id));
+      if(u && confirm(`Êtes-vous sûr de vouloir supprimer l'utilisateur "${u.name}" ?`)){
+        state.users = (state.users||[]).filter(x => String(x.id) !== String(id));
+        save();
+        render();
+        toast('Utilisateur supprimé', `${u.name} a été retiré de la plateforme.`, 'warning');
+      }
+      return;
+    }
+
+    if(a==='send-admin-reply'){
+      const txt = document.getElementById('admin-reply-input')?.value.trim();
+      if(!txt){ toast('Réponse vide','Saisissez votre réponse.','warning'); return; }
+      if(!state.adminSupportChat) state.adminSupportChat = [];
+      state.adminSupportChat.push({
+        id: Date.now(),
+        sender: 'admin',
+        userName: 'Admin AfriTech',
+        userEmail: 'admin@afritech.hub',
+        text: txt,
+        time: new Date().toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'}) + ' (Aujourd’hui)'
+      });
+      save(); render(); toast('Réponse transmise au membre'); return;
+    }
+
+    if(a.startsWith('mark-service-done:')){
+      const id = a.split(':')[1];
+      const s = (state.serviceRequests||[]).find(x=>String(x.id)===String(id));
+      if(s){ s.status = 'Traité'; save(); render(); toast('Service marqué comme traité'); }
+      return;
+    }
+
+    if(a.startsWith('delete-service-req:')){
+      const id = a.split(':')[1];
+      state.serviceRequests = (state.serviceRequests||[]).filter(x=>String(x.id)!==String(id));
+      save(); render(); toast('Demande supprimée');
+      return;
+    }
+
+    if(a.startsWith('mark-proposal-valid:')){
+      const id = a.split(':')[1];
+      const p = (state.proposedProjects||[]).find(x=>String(x.id)===String(id));
+      if(p){ p.status = 'Validé'; save(); render(); toast('Projet validé par l\'administration'); }
+      return;
+    }
+
+    if(a.startsWith('delete-proposal:')){
+      const id = a.split(':')[1];
+      state.proposedProjects = (state.proposedProjects||[]).filter(x=>String(x.id)!==String(id));
+      save(); render(); toast('Proposition supprimée');
+      return;
+    }
+
+    if(a==='save-content'){
+      const h=document.getElementById('cms-title')?.value.trim(),t=document.getElementById('cms-text')?.value.trim(),ab=document.getElementById('cms-about')?.value.trim();
+      if(h)state.content.heroTitle=h;if(t)state.content.heroText=t;if(ab)state.content.about=ab;
+      save();render();toast('Contenus publiés','La page publique reflète les changements.');return
+    }
+
+    if(a.startsWith('invite-waitlist:')){const w=state.waitlist.find(x=>String(x.id)===a.split(':')[1]);if(w){w.status='Invité';w.reservation='Expire dans 24 h';save();render();toast('Invitation envoyée','La réservation expire dans 24 heures.')}return}
+    if(['moderate-hide','moderate-warn','moderate-dismiss'].includes(a)){toast('Action de modération enregistrée','Le motif et l’administrateur seraient ajoutés au journal.');return}
+    if(a==='scan-ticket'){toast('Scanner ouvert','Caméra + validation serveur.');return}
+    
+    toast('Action administrative enregistrée');
+  });
+
+  document.addEventListener('click',e=>{if(e.target.classList.contains('modal-backdrop'))closeModal()});
+  render();
+})();
+</script>
+</body>
+</html>
